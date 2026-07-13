@@ -1,0 +1,6 @@
+date=2026-07-13T12:49:32+08:00
+cuda_home=/usr/local/cuda-12.9
+nvcc=12.9, V12.9.86
+gpp=g++ (Ubuntu 11.4.0-1ubuntu1~22.04.3) 11.4.0
+torch=2.11.0+cu128
+torch_cuda=12.8
