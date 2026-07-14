@@ -1,0 +1,78 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://mini-kv.local/schemas/artifact-index.schema.json",
+  "title": "Mini Kernel Verifier Artifact Index",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "generated_at", "entries"],
+  "properties": {
+    "schema_version": { "$ref": "#/$defs/schemaVersion" },
+    "generated_at": { "$ref": "#/$defs/timestamp" },
+    "entries": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/entry" }
+    }
+  },
+  "$defs": {
+    "schemaVersion": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+(?:[-+][0-9A-Za-z.-]+)?$"
+    },
+    "timestamp": { "type": "string", "format": "date-time" },
+    "identifier": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$"
+    },
+    "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+    "relativePath": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^(?!/)(?!\\.\\.(?:/|$))(?!.*(?:/)\\.\\.(?:/|$)).+$"
+    },
+    "entry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "attempt_id",
+        "task_id",
+        "candidate_id",
+        "status",
+        "created_at",
+        "path",
+        "card_sha256",
+        "suite_sha256",
+        "source_sha256",
+        "environment_key"
+      ],
+      "properties": {
+        "attempt_id": { "$ref": "#/$defs/identifier" },
+        "task_id": { "$ref": "#/$defs/identifier" },
+        "candidate_id": { "$ref": "#/$defs/identifier" },
+        "status": {
+          "type": "string",
+          "enum": [
+            "passed",
+            "compile_failed",
+            "correctness_failed",
+            "benchmark_failed",
+            "regression_failed",
+            "internal_error"
+          ]
+        },
+        "created_at": { "$ref": "#/$defs/timestamp" },
+        "path": { "$ref": "#/$defs/relativePath" },
+        "card_sha256": { "$ref": "#/$defs/sha256" },
+        "suite_sha256": {
+          "oneOf": [
+            { "$ref": "#/$defs/sha256" },
+            { "type": "null" }
+          ]
+        },
+        "source_sha256": { "$ref": "#/$defs/sha256" },
+        "environment_key": { "$ref": "#/$defs/sha256" }
+      }
+    }
+  }
+}

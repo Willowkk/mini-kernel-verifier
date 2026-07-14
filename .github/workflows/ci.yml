@@ -1,0 +1,66 @@
+name: cpu-ci
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cpu-ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  static-and-unit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      CUDA_VISIBLE_DEVICES: ""
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@9c091bb21b7c1c1991bb908d89e4e9dddfe3e0 # v7.0.0
+
+      - name: Install uv and Python 3.12
+        uses: astral-sh/setup-uv@11f9893b081a58869d3b5fccaea48c9e9e46f990 # v8.3.2
+        with:
+          version: "0.11.28"
+          python-version: "3.12"
+          enable-cache: true
+
+      - name: Sync locked environment
+        run: uv sync --frozen --extra cpu
+
+      - name: Lint
+        run: |
+          uv run ruff check src tests scripts main.py
+          uv run ruff format --check src tests scripts main.py
+
+      - name: Compile Python sources
+        run: uv run python -m compileall -q src tests scripts main.py
+
+      - name: Validate Task Cards
+        run: |
+          uv run python scripts/validate_schemas.py
+          for task in tasks/*.yaml; do
+            uv run python -m mini_kv validate-task --task "$task"
+          done
+
+      - name: Run CPU tests
+        run: >-
+          uv run pytest
+          -m "not gpu and not profile"
+          --junitxml=.build/test-results/junit.xml
+          --cov=mini_kv
+          --cov-fail-under=50
+          --cov-report=term-missing
+          --cov-report=xml:.build/test-results/coverage.xml
+
+      - name: Upload test reports
+        if: always()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: cpu-test-reports
+          path: .build/test-results/
+          if-no-files-found: warn

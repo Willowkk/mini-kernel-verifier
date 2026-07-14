@@ -1,0 +1,90 @@
+schema_version: "1.0.0"
+task_id: fused_bias_relu_v1
+operator: fused_bias_relu
+operator_version: "1.0.0"
+reference: mini_kv.references.fused_bias_relu:reference
+input_factory: mini_kv.references.fused_bias_relu:make_inputs
+candidate: candidates/fused_bias_relu/v0_naive
+device: cuda
+seed: 20260713
+
+cases:
+  # Six core shapes × two dtypes = 12 resume-grade correctness cases.
+  - {id: core_1x31_fp32, kind: positive, params: {shape: [1, 31], dtype: float32}}
+  - {id: core_1x32_fp32, kind: positive, params: {shape: [1, 32], dtype: float32}}
+  - {id: core_1x33_fp32, kind: positive, params: {shape: [1, 33], dtype: float32}}
+  - {id: core_7x127_fp32, kind: positive, params: {shape: [7, 127], dtype: float32}}
+  - {id: core_8x128_fp32, kind: positive, params: {shape: [8, 128], dtype: float32}}
+  - {id: core_9x129_fp32, kind: positive, params: {shape: [9, 129], dtype: float32}}
+  - {id: core_1x31_fp16, kind: positive, params: {shape: [1, 31], dtype: float16}}
+  - {id: core_1x32_fp16, kind: positive, params: {shape: [1, 32], dtype: float16}}
+  - {id: core_1x33_fp16, kind: positive, params: {shape: [1, 33], dtype: float16}}
+  - {id: core_7x127_fp16, kind: positive, params: {shape: [7, 127], dtype: float16}}
+  - {id: core_8x128_fp16, kind: positive, params: {shape: [8, 128], dtype: float16}}
+  - {id: core_9x129_fp16, kind: positive, params: {shape: [9, 129], dtype: float16}}
+
+  - {id: edge_empty_rows, kind: edge, params: {shape: [0, 128], dtype: float32}}
+  - {id: edge_relu_values, kind: edge, params: {shape: [1, 33], dtype: float32, variant: relu_edges}}
+  - id: invalid_noncontiguous
+    kind: negative
+    params: {shape: [4, 8], dtype: float32, variant: noncontiguous}
+    expected_error: contiguous
+  - id: invalid_bias_length
+    kind: negative
+    params: {shape: [4, 8], bias_shape: [7], dtype: float32, variant: bias_shape_mismatch}
+    expected_error: (length|size)
+  - id: invalid_bias_rank
+    kind: negative
+    params: {shape: [4, 8], dtype: float32, variant: bias_rank}
+    expected_error: 1D
+  - id: invalid_dtype_mismatch
+    kind: negative
+    params: {shape: [4, 8], dtype: float32, variant: dtype_mismatch}
+    expected_error: dtype
+  - id: invalid_int32
+    kind: negative
+    params: {shape: [4, 8], dtype: int32}
+    expected_error: (float32|float16)
+  - id: invalid_device_mismatch
+    kind: negative
+    params: {shape: [4, 8], dtype: float32, variant: device_mismatch}
+    expected_error: (backend|device|CUDA)
+
+  - {id: bench_256x1024_fp32, kind: benchmark, params: {shape: [256, 1024], dtype: float32}}
+  - {id: bench_256x1024_fp16, kind: benchmark, params: {shape: [256, 1024], dtype: float16}}
+  - {id: bench_1024x4096_fp32, kind: benchmark, params: {shape: [1024, 4096], dtype: float32}}
+  - {id: bench_1024x4096_fp16, kind: benchmark, params: {shape: [1024, 4096], dtype: float16}}
+
+tolerances:
+  float32: {rtol: 1.0e-5, atol: 1.0e-6}
+  float16: {rtol: 2.0e-3, atol: 2.0e-3}
+
+opcheck:
+  enabled: true
+  case_ids: [core_1x33_fp32, core_1x33_fp16]
+  test_utils: [test_schema, test_autograd_registration, test_faketensor, test_aot_dispatch_dynamic]
+
+gradcheck:
+  enabled: true
+  params: {shape: [2, 3], dtype: float64}
+  device: cpu
+  eps: 1.0e-6
+  atol: 1.0e-5
+  rtol: 1.0e-3
+
+benchmark:
+  enabled: true
+  case_ids: [bench_256x1024_fp32, bench_256x1024_fp16, bench_1024x4096_fp32, bench_1024x4096_fp16]
+  primary_case_id: bench_1024x4096_fp16
+  warmup: 20
+  iterations: 100
+  repeats: 5
+  max_cv: 0.03
+  max_p95_cv: 0.15
+
+regression:
+  enabled: true
+  baseline: baselines/fused_bias_relu_v1.json
+  max_p50_regression: 0.05
+  max_p95_regression: 0.10
+  confirm_breaches: true

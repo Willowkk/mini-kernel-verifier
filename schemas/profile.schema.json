@@ -1,0 +1,339 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://mini-kv.local/schemas/profile.schema.json",
+  "title": "Nsight Compute profile invocation and evidence binding",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "created_at",
+    "task_id",
+    "task_card_sha256",
+    "task_card_source_sha256",
+    "task_card_path",
+    "task_card_normalized_path",
+    "candidate_id",
+    "candidate_manifest_sha256",
+    "candidate_manifest_source_sha256",
+    "candidate_manifest_path",
+    "candidate_manifest_normalized_path",
+    "sources_path",
+    "operator",
+    "case_id",
+    "input_spec",
+    "seed",
+    "environment",
+    "environment_key",
+    "environment_path",
+    "compile_success",
+    "compile_path",
+    "compile_stdout_path",
+    "compile_stderr_path",
+    "build_key",
+    "source_sha256",
+    "source_files",
+    "source_snapshot_verified",
+    "shared_library_path",
+    "shared_library_sha256",
+    "kernel_name_base",
+    "kernel_name_pattern",
+    "sections",
+    "warmup",
+    "command",
+    "command_display",
+    "ncu_invoked",
+    "return_code",
+    "success",
+    "failure_reason",
+    "report_path",
+    "report_sha256",
+    "stdout_path",
+    "stderr_path",
+    "report_validation"
+  ],
+  "properties": {
+    "schema_version": { "const": "1.0.0" },
+    "created_at": { "$ref": "#/$defs/timestamp" },
+    "task_id": { "$ref": "#/$defs/nonemptyString" },
+    "task_card_sha256": { "$ref": "#/$defs/sha256" },
+    "task_card_source_sha256": { "$ref": "#/$defs/sha256" },
+    "task_card_path": { "$ref": "#/$defs/relativePath" },
+    "task_card_normalized_path": { "$ref": "#/$defs/relativePath" },
+    "candidate_id": { "$ref": "#/$defs/nonemptyString" },
+    "candidate_manifest_sha256": { "$ref": "#/$defs/sha256" },
+    "candidate_manifest_source_sha256": { "$ref": "#/$defs/sha256" },
+    "candidate_manifest_path": { "$ref": "#/$defs/relativePath" },
+    "candidate_manifest_normalized_path": { "$ref": "#/$defs/relativePath" },
+    "sources_path": { "$ref": "#/$defs/relativePath" },
+    "operator": {
+      "type": "string",
+      "pattern": "^[A-Za-z_][A-Za-z0-9_]*::[A-Za-z_][A-Za-z0-9_]*$"
+    },
+    "case_id": { "$ref": "#/$defs/nonemptyString" },
+    "input_spec": { "type": "object" },
+    "seed": { "type": "integer", "minimum": 0 },
+    "environment": { "type": "object", "minProperties": 1 },
+    "environment_key": { "$ref": "#/$defs/sha256" },
+    "environment_path": { "$ref": "#/$defs/relativePath" },
+    "compile_success": { "type": "boolean" },
+    "compile_path": { "$ref": "#/$defs/relativePath" },
+    "compile_stdout_path": { "$ref": "#/$defs/relativePath" },
+    "compile_stderr_path": { "$ref": "#/$defs/relativePath" },
+    "build_key": { "$ref": "#/$defs/sha256" },
+    "source_sha256": { "$ref": "#/$defs/sha256" },
+    "source_files": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/sourceFile" }
+    },
+    "source_snapshot_verified": { "type": "boolean" },
+    "shared_library_path": { "$ref": "#/$defs/nullableRelativePath" },
+    "shared_library_sha256": { "$ref": "#/$defs/nullableSha256" },
+    "kernel_name_base": { "const": "function" },
+    "kernel_name_pattern": { "$ref": "#/$defs/nonemptyString" },
+    "sections": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/nonemptyString" }
+    },
+    "warmup": { "type": "integer", "minimum": 0 },
+    "command": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "type": "string" }
+    },
+    "command_display": { "$ref": "#/$defs/nonemptyString" },
+    "ncu_invoked": { "type": "boolean" },
+    "return_code": { "$ref": "#/$defs/nullableInteger" },
+    "success": { "type": "boolean" },
+    "failure_reason": {
+      "oneOf": [
+        { "type": "null" },
+        {
+          "enum": [
+            "candidate_compile_failed",
+            "candidate_shared_library_missing",
+            "source_snapshot_mismatch",
+            "gpu_performance_counter_permission_denied",
+            "ncu_command_failed",
+            "report_missing",
+            "report_validation_failed",
+            "kernel_not_found_in_report"
+          ]
+        }
+      ]
+    },
+    "report_path": { "$ref": "#/$defs/nullableRelativePath" },
+    "report_sha256": { "$ref": "#/$defs/nullableSha256" },
+    "stdout_path": { "$ref": "#/$defs/relativePath" },
+    "stderr_path": { "$ref": "#/$defs/relativePath" },
+    "report_validation": { "$ref": "#/$defs/reportValidation" }
+  },
+  "allOf": [
+    {
+      "if": {
+        "required": ["success"],
+        "properties": { "success": { "const": true } }
+      },
+      "then": {
+        "properties": {
+          "compile_success": { "const": true },
+          "ncu_invoked": { "const": true },
+          "return_code": { "const": 0 },
+          "failure_reason": { "type": "null" },
+          "report_path": { "$ref": "#/$defs/relativePath" },
+          "report_sha256": { "$ref": "#/$defs/sha256" },
+          "shared_library_path": { "$ref": "#/$defs/relativePath" },
+          "shared_library_sha256": { "$ref": "#/$defs/sha256" },
+          "source_snapshot_verified": { "const": true },
+          "report_validation": {
+            "allOf": [
+              { "$ref": "#/$defs/reportValidation" },
+              {
+                "properties": {
+                  "attempted": { "const": true },
+                  "return_code": { "const": 0 },
+                  "kernel_hit": { "const": true },
+                  "csv_parsed": { "const": true },
+                  "kernel_row_count": { "const": 1 },
+                  "parse_error": { "type": "null" }
+                }
+              }
+            ]
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "failure_reason": { "type": "string" },
+          "report_sha256": { "type": "null" }
+        }
+      }
+    },
+    {
+      "if": {
+        "required": ["compile_success"],
+        "properties": { "compile_success": { "const": false } }
+      },
+      "then": {
+        "properties": {
+          "ncu_invoked": { "const": false },
+          "return_code": { "type": "null" },
+          "failure_reason": { "const": "candidate_compile_failed" },
+          "shared_library_path": { "type": "null" },
+          "shared_library_sha256": { "type": "null" }
+        }
+      }
+    },
+    {
+      "if": {
+        "required": ["ncu_invoked"],
+        "properties": { "ncu_invoked": { "const": false } }
+      },
+      "then": {
+        "properties": { "return_code": { "type": "null" } }
+      }
+    }
+  ],
+  "$defs": {
+    "timestamp": { "type": "string", "format": "date-time" },
+    "nonemptyString": { "type": "string", "minLength": 1 },
+    "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+    "nullableSha256": {
+      "oneOf": [
+        { "$ref": "#/$defs/sha256" },
+        { "type": "null" }
+      ]
+    },
+    "nullableInteger": {
+      "oneOf": [
+        { "type": "integer" },
+        { "type": "null" }
+      ]
+    },
+    "relativePath": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^(?!/)(?!\\.\\.(?:/|$))(?!.*(?:/)\\.\\.(?:/|$)).+$"
+    },
+    "nullableRelativePath": {
+      "oneOf": [
+        { "$ref": "#/$defs/relativePath" },
+        { "type": "null" }
+      ]
+    },
+    "sourceFile": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["path", "sha256"],
+      "properties": {
+        "path": { "$ref": "#/$defs/relativePath" },
+        "sha256": { "$ref": "#/$defs/sha256" }
+      }
+    },
+    "reportValidation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "attempted",
+        "command",
+        "command_display",
+        "return_code",
+        "kernel_hit",
+        "stdout_path",
+        "stderr_path"
+      ],
+      "properties": {
+        "attempted": { "type": "boolean" },
+        "command": {
+          "oneOf": [
+            {
+              "type": "array",
+              "minItems": 1,
+              "items": { "type": "string" }
+            },
+            { "type": "null" }
+          ]
+        },
+        "command_display": {
+          "oneOf": [
+            { "$ref": "#/$defs/nonemptyString" },
+            { "type": "null" }
+          ]
+        },
+        "return_code": { "$ref": "#/$defs/nullableInteger" },
+        "kernel_hit": {
+          "oneOf": [
+            { "type": "boolean" },
+            { "type": "null" }
+          ]
+        },
+        "csv_parsed": {
+          "oneOf": [
+            { "type": "boolean" },
+            { "type": "null" }
+          ]
+        },
+        "csv_column_count": {
+          "oneOf": [
+            { "type": "integer", "minimum": 0 },
+            { "type": "null" }
+          ]
+        },
+        "kernel_row_count": {
+          "oneOf": [
+            { "type": "integer", "minimum": 0 },
+            { "type": "null" }
+          ]
+        },
+        "parse_error": {
+          "oneOf": [
+            { "type": "string", "minLength": 1 },
+            { "type": "null" }
+          ]
+        },
+        "stdout_path": { "$ref": "#/$defs/nullableRelativePath" },
+        "stderr_path": { "$ref": "#/$defs/nullableRelativePath" }
+      },
+      "allOf": [
+        {
+          "if": {
+            "required": ["attempted"],
+            "properties": { "attempted": { "const": true } }
+          },
+          "then": {
+            "properties": {
+              "command": {
+                "type": "array",
+                "minItems": 1,
+                "items": { "type": "string" }
+              },
+              "command_display": { "$ref": "#/$defs/nonemptyString" },
+              "kernel_hit": { "type": "boolean" },
+              "csv_parsed": { "type": "boolean" },
+              "csv_column_count": { "type": "integer", "minimum": 0 },
+              "kernel_row_count": { "type": "integer", "minimum": 0 },
+              "stdout_path": { "$ref": "#/$defs/relativePath" },
+              "stderr_path": { "$ref": "#/$defs/relativePath" }
+            }
+          },
+          "else": {
+            "properties": {
+              "command": { "type": "null" },
+              "command_display": { "type": "null" },
+              "return_code": { "type": "null" },
+              "kernel_hit": { "type": "null" },
+              "csv_parsed": { "type": "null" },
+              "csv_column_count": { "type": "null" },
+              "kernel_row_count": { "type": "null" },
+              "parse_error": { "type": "null" },
+              "stdout_path": { "type": "null" },
+              "stderr_path": { "type": "null" }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://mini-kv.local/schemas/baseline.schema.json",
+  "title": "Pinned performance baseline",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version", "created_at", "task_id", "operator_version", "attempt_id",
+    "attempt_path", "suite_sha256", "environment_key", "source_sha256", "benchmark"
+  ],
+  "properties": {
+    "schema_version": {"const": "1.0.0"},
+    "created_at": {"type": "string", "format": "date-time"},
+    "task_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$"
+    },
+    "operator_version": {"type": "string", "minLength": 1, "maxLength": 64},
+    "attempt_id": {"type": "string", "minLength": 1, "maxLength": 160},
+    "attempt_path": {"type": "string", "minLength": 1},
+    "suite_sha256": {"$ref": "#/$defs/sha256"},
+    "environment_key": {"$ref": "#/$defs/sha256"},
+    "source_sha256": {"$ref": "#/$defs/sha256"},
+    "benchmark": {"type": "object"}
+  },
+  "$defs": {
+    "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+  }
+}

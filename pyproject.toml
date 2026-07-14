@@ -1,17 +1,75 @@
+[build-system]
+requires = ["setuptools>=78.1"]
+build-backend = "setuptools.build_meta"
+
 [project]
 name = "mini-kernel-verifier"
 version = "0.1.0"
-description = "Add your description here"
+description = "YAML-driven CUDA custom-operator correctness and performance verifier"
 readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
+    "jsonschema>=4.25.1,<5",
     "ninja>=1.13.0",
-    "numpy>=2.4.4",
-    "pytest>=9.1.1",
+    "numpy>=2.4.4,<3",
     "pyyaml>=6.0.3",
     "setuptools>=78.1.0",
-    "torch>=2.11.0",
+]
+
+[project.optional-dependencies]
+cpu = ["torch==2.11.0"]
+cu128 = ["torch==2.11.0"]
+
+[project.scripts]
+mini-kv = "mini_kv.cli:main"
+
+[dependency-groups]
+dev = [
+    "pytest>=9.1.1",
+    "pytest-cov>=7.0.0",
+    "ruff>=0.12.0",
 ]
 
 [[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
+
+[[tool.uv.index]]
+name = "pytorch-cu128"
 url = "https://download.pytorch.org/whl/cu128"
+explicit = true
+
+[tool.uv.sources]
+torch = [
+    { index = "pytorch-cpu", extra = "cpu" },
+    { index = "pytorch-cu128", extra = "cu128" },
+]
+
+[tool.uv]
+conflicts = [
+    [
+        { extra = "cpu" },
+        { extra = "cu128" },
+    ],
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+addopts = "-ra --strict-markers --strict-config"
+testpaths = ["tests"]
+markers = [
+    "gpu: requires a CUDA-capable GPU and a working nvcc toolchain",
+    "profile: invokes Nsight Compute and may run for several minutes",
+    "slow: long-running benchmark or integration test",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM"]
+ignore = ["E501"]

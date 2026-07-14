@@ -1,0 +1,13 @@
+schema_version: "1.0.0"
+candidate_id: vector_add_v0_naive
+operator: mini_kv::vector_add_v0
+sources:
+  - register.cpp
+  - vector_add_cuda.cu
+build:
+  cxx_standard: 17
+  cxx_flags:
+    - -O3
+  cuda_flags:
+    - -O3
+    - -lineinfo

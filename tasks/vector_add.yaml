@@ -1,0 +1,84 @@
+schema_version: "1.0.0"
+task_id: vector_add_v1
+operator: vector_add
+operator_version: "1.0.0"
+reference: mini_kv.references.vector_add:reference
+input_factory: mini_kv.references.vector_add:make_inputs
+candidate: candidates/vector_add/v0_naive
+device: cuda
+seed: 20260713
+
+cases:
+  # Six core shapes × two dtypes = 12 resume-grade correctness cases.
+  - {id: core_1_fp32, kind: positive, params: {shape: [1], dtype: float32}}
+  - {id: core_31_fp32, kind: positive, params: {shape: [31], dtype: float32}}
+  - {id: core_32_fp32, kind: positive, params: {shape: [32], dtype: float32}}
+  - {id: core_33_fp32, kind: positive, params: {shape: [33], dtype: float32}}
+  - {id: core_1025_fp32, kind: positive, params: {shape: [1025], dtype: float32}}
+  - {id: core_128x128_fp32, kind: positive, params: {shape: [128, 128], dtype: float32}}
+  - {id: core_1_fp16, kind: positive, params: {shape: [1], dtype: float16}}
+  - {id: core_31_fp16, kind: positive, params: {shape: [31], dtype: float16}}
+  - {id: core_32_fp16, kind: positive, params: {shape: [32], dtype: float16}}
+  - {id: core_33_fp16, kind: positive, params: {shape: [33], dtype: float16}}
+  - {id: core_1025_fp16, kind: positive, params: {shape: [1025], dtype: float16}}
+  - {id: core_128x128_fp16, kind: positive, params: {shape: [128, 128], dtype: float16}}
+
+  - {id: edge_empty, kind: edge, params: {shape: [0], dtype: float32}}
+  - {id: edge_zeros, kind: edge, params: {shape: [4, 8], dtype: float32, variant: zeros}}
+  - id: invalid_noncontiguous
+    kind: negative
+    params: {shape: [4, 8], dtype: float32, variant: noncontiguous}
+    expected_error: contiguous
+  - id: invalid_shape
+    kind: negative
+    params: {shape: [33], b_shape: [32], dtype: float32, variant: shape_mismatch}
+    expected_error: shape
+  - id: invalid_dtype_mismatch
+    kind: negative
+    params: {shape: [33], dtype: float32, variant: dtype_mismatch}
+    expected_error: dtype
+  - id: invalid_int32
+    kind: negative
+    params: {shape: [33], dtype: int32}
+    expected_error: (float32|float16)
+  - id: invalid_device_mismatch
+    kind: negative
+    params: {shape: [33], dtype: float32, variant: device_mismatch}
+    expected_error: (backend|device|CUDA)
+
+  - {id: bench_1m_fp32, kind: benchmark, params: {shape: [1048576], dtype: float32}}
+  - {id: bench_1m_fp16, kind: benchmark, params: {shape: [1048576], dtype: float16}}
+
+tolerances:
+  float32: {rtol: 1.0e-5, atol: 1.0e-6}
+  float16: {rtol: 1.0e-3, atol: 1.0e-3}
+
+opcheck:
+  enabled: true
+  case_ids: [core_33_fp32, core_33_fp16]
+  test_utils: [test_schema, test_autograd_registration, test_faketensor, test_aot_dispatch_dynamic]
+
+gradcheck:
+  enabled: true
+  params: {shape: [3], dtype: float64}
+  device: cpu
+  eps: 1.0e-6
+  atol: 1.0e-5
+  rtol: 1.0e-3
+
+benchmark:
+  enabled: true
+  case_ids: [bench_1m_fp32, bench_1m_fp16]
+  primary_case_id: bench_1m_fp16
+  warmup: 20
+  iterations: 100
+  repeats: 5
+  max_cv: 0.03
+  max_p95_cv: 0.15
+
+regression:
+  enabled: true
+  baseline: baselines/vector_add_v1.json
+  max_p50_regression: 0.05
+  max_p95_regression: 0.10
+  confirm_breaches: true

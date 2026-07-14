@@ -1,0 +1,193 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://mini-kv.local/schemas/environment.schema.json",
+  "title": "Mini Kernel Verifier Environment Snapshot",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "created_at",
+    "platform",
+    "python",
+    "torch",
+    "toolchain",
+    "gpu",
+    "git",
+    "comparison_fields",
+    "environment_key"
+  ],
+  "properties": {
+    "schema_version": { "$ref": "#/$defs/schemaVersion" },
+    "created_at": { "$ref": "#/$defs/timestamp" },
+    "platform": { "$ref": "#/$defs/platform" },
+    "python": { "$ref": "#/$defs/python" },
+    "torch": { "$ref": "#/$defs/torch" },
+    "toolchain": { "$ref": "#/$defs/toolchain" },
+    "gpu": { "$ref": "#/$defs/gpu" },
+    "git": { "$ref": "#/$defs/git" },
+    "comparison_fields": { "$ref": "#/$defs/comparisonFields" },
+    "environment_key": { "$ref": "#/$defs/sha256" }
+  },
+  "$defs": {
+    "schemaVersion": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+(?:[-+][0-9A-Za-z.-]+)?$"
+    },
+    "timestamp": { "type": "string", "format": "date-time" },
+    "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+    "nullableString": {
+      "oneOf": [
+        { "type": "string" },
+        { "type": "null" }
+      ]
+    },
+    "nullableCapability": {
+      "oneOf": [
+        {
+          "type": "array",
+          "prefixItems": [
+            { "type": "integer", "minimum": 0 },
+            { "type": "integer", "minimum": 0 }
+          ],
+          "minItems": 2,
+          "maxItems": 2
+        },
+        { "type": "null" }
+      ]
+    },
+    "platform": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["system", "release", "machine", "wsl"],
+      "properties": {
+        "system": { "type": "string", "minLength": 1 },
+        "release": { "type": "string", "minLength": 1 },
+        "machine": { "type": "string", "minLength": 1 },
+        "wsl": { "type": "boolean" }
+      }
+    },
+    "python": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["version", "executable"],
+      "properties": {
+        "version": { "type": "string", "minLength": 1 },
+        "executable": { "type": "string", "minLength": 1 }
+      }
+    },
+    "torch": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["version", "cuda_build", "cuda_available", "cuda_runtime"],
+      "properties": {
+        "version": { "type": "string", "minLength": 1 },
+        "cuda_build": { "$ref": "#/$defs/nullableString" },
+        "cuda_available": { "type": "boolean" },
+        "cuda_runtime": {
+          "oneOf": [
+            { "type": "integer", "minimum": 0 },
+            { "type": "null" }
+          ]
+        }
+      }
+    },
+    "toolchain": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["cuda_home", "nvcc", "gxx", "cmake", "ninja", "ncu"],
+      "properties": {
+        "cuda_home": { "$ref": "#/$defs/nullableString" },
+        "nvcc": { "$ref": "#/$defs/nullableString" },
+        "gxx": { "$ref": "#/$defs/nullableString" },
+        "cmake": { "$ref": "#/$defs/nullableString" },
+        "ninja": { "$ref": "#/$defs/nullableString" },
+        "ncu": { "$ref": "#/$defs/nullableString" }
+      }
+    },
+    "telemetry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "pstate",
+        "temperature_c",
+        "power_w",
+        "sm_clock_mhz",
+        "memory_clock_mhz"
+      ],
+      "properties": {
+        "pstate": { "$ref": "#/$defs/nullableString" },
+        "temperature_c": { "$ref": "#/$defs/nullableString" },
+        "power_w": { "$ref": "#/$defs/nullableString" },
+        "sm_clock_mhz": { "$ref": "#/$defs/nullableString" },
+        "memory_clock_mhz": { "$ref": "#/$defs/nullableString" }
+      }
+    },
+    "gpu": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "compute_capability",
+        "memory_mib",
+        "uuid_sha256",
+        "driver",
+        "telemetry"
+      ],
+      "properties": {
+        "name": { "$ref": "#/$defs/nullableString" },
+        "compute_capability": { "$ref": "#/$defs/nullableCapability" },
+        "memory_mib": { "$ref": "#/$defs/nullableString" },
+        "uuid_sha256": {
+          "oneOf": [
+            { "$ref": "#/$defs/sha256" },
+            { "type": "null" }
+          ]
+        },
+        "driver": { "$ref": "#/$defs/nullableString" },
+        "telemetry": { "$ref": "#/$defs/telemetry" },
+        "telemetry_after": { "$ref": "#/$defs/telemetry" }
+      }
+    },
+    "git": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["commit", "dirty"],
+      "properties": {
+        "commit": {
+          "oneOf": [
+            {
+              "type": "string",
+              "pattern": "^(?:[0-9a-f]{40}|[0-9a-f]{64})$"
+            },
+            { "type": "null" }
+          ]
+        },
+        "dirty": { "type": "boolean" }
+      }
+    },
+    "comparisonFields": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "gpu_name",
+        "compute_capability",
+        "driver",
+        "torch",
+        "torch_cuda",
+        "cuda_toolkit",
+        "python",
+        "arch_list"
+      ],
+      "properties": {
+        "gpu_name": { "$ref": "#/$defs/nullableString" },
+        "compute_capability": { "$ref": "#/$defs/nullableCapability" },
+        "driver": { "$ref": "#/$defs/nullableString" },
+        "torch": { "type": "string", "minLength": 1 },
+        "torch_cuda": { "$ref": "#/$defs/nullableString" },
+        "cuda_toolkit": { "$ref": "#/$defs/nullableString" },
+        "python": { "type": "string", "minLength": 1 },
+        "arch_list": { "$ref": "#/$defs/nullableString" }
+      }
+    }
+  }
+}

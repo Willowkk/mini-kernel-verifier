@@ -1,0 +1,124 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://mini-kv.local/schemas/comparison.schema.json",
+  "title": "Same-input candidate A/B comparison",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version", "created_at", "task_id", "task_card_sha256", "case_id",
+    "input_spec", "seed", "environment", "environment_key", "environment_path", "timer", "warmup",
+    "iterations", "repeats", "order", "before", "after", "p50_speedup",
+    "p50_reduction_fraction", "quality"
+  ],
+  "$defs": {
+    "nullableNumber": {"type": ["number", "null"]},
+    "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "sourceFile": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["path", "sha256"],
+      "properties": {
+        "path": {"type": "string", "minLength": 1},
+        "sha256": {"$ref": "#/$defs/sha256"}
+      }
+    },
+    "counts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["total", "passed", "failed", "core_total", "core_passed"],
+      "properties": {
+        "total": {"type": "integer", "minimum": 0},
+        "passed": {"type": "integer", "minimum": 0},
+        "failed": {"type": "integer", "minimum": 0},
+        "core_total": {"type": "integer", "minimum": 0},
+        "core_passed": {"type": "integer", "minimum": 0}
+      }
+    },
+    "correctness": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "result_path", "all_passed", "counts", "opcheck_passed", "gradcheck_passed"
+      ],
+      "properties": {
+        "result_path": {"type": "string", "minLength": 1},
+        "all_passed": {"type": "boolean"},
+        "counts": {"$ref": "#/$defs/counts"},
+        "opcheck_passed": {"type": ["boolean", "null"]},
+        "gradcheck_passed": {"type": ["boolean", "null"]}
+      }
+    },
+    "stats": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "count", "min_us", "mean_us", "p50_us", "p95_us", "std_us", "cv",
+        "repeat_medians_us", "repeat_median_mad_us", "repeat_median_robust_cv",
+        "repeat_p95s_us", "repeat_p95_mad_us", "repeat_p95_robust_cv"
+      ],
+      "properties": {
+        "count": {"type": "integer", "minimum": 1},
+        "min_us": {"$ref": "#/$defs/nullableNumber"},
+        "mean_us": {"$ref": "#/$defs/nullableNumber"},
+        "p50_us": {"$ref": "#/$defs/nullableNumber"},
+        "p95_us": {"$ref": "#/$defs/nullableNumber"},
+        "std_us": {"$ref": "#/$defs/nullableNumber"},
+        "cv": {"$ref": "#/$defs/nullableNumber"},
+        "repeat_medians_us": {"type": "array", "items": {"$ref": "#/$defs/nullableNumber"}},
+        "repeat_median_mad_us": {"$ref": "#/$defs/nullableNumber"},
+        "repeat_median_robust_cv": {"$ref": "#/$defs/nullableNumber"},
+        "repeat_p95s_us": {"type": "array", "items": {"$ref": "#/$defs/nullableNumber"}},
+        "repeat_p95_mad_us": {"$ref": "#/$defs/nullableNumber"},
+        "repeat_p95_robust_cv": {"$ref": "#/$defs/nullableNumber"}
+      }
+    },
+    "candidate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "candidate_id", "operator", "build_key", "source_sha256", "source_files",
+        "source_archive_root", "manifest_path", "compile_result_path", "correctness",
+        "raw_samples_us", "stats"
+      ],
+      "properties": {
+        "candidate_id": {"type": "string", "minLength": 1},
+        "operator": {"type": "string", "minLength": 1},
+        "build_key": {"$ref": "#/$defs/sha256"},
+        "source_sha256": {"$ref": "#/$defs/sha256"},
+        "source_files": {
+          "type": "array",
+          "minItems": 1,
+          "items": {"$ref": "#/$defs/sourceFile"}
+        },
+        "source_archive_root": {"type": "string", "minLength": 1},
+        "manifest_path": {"type": "string", "minLength": 1},
+        "compile_result_path": {"type": "string", "minLength": 1},
+        "correctness": {"$ref": "#/$defs/correctness"},
+        "raw_samples_us": {"type": "array", "minItems": 1, "items": {"type": "number", "exclusiveMinimum": 0}},
+        "stats": {"$ref": "#/$defs/stats"}
+      }
+    }
+  },
+  "properties": {
+    "schema_version": {"const": "1.0.0"},
+    "created_at": {"type": "string", "format": "date-time"},
+    "task_id": {"type": "string", "minLength": 1},
+    "task_card_sha256": {"$ref": "#/$defs/sha256"},
+    "case_id": {"type": "string", "minLength": 1},
+    "input_spec": {"type": "object"},
+    "seed": {"type": "integer", "minimum": 0},
+    "environment": {"type": "object"},
+    "environment_key": {"$ref": "#/$defs/sha256"},
+    "environment_path": {"type": "string", "minLength": 1},
+    "timer": {"const": "cuda_event"},
+    "warmup": {"type": "integer", "minimum": 0},
+    "iterations": {"type": "integer", "minimum": 1},
+    "repeats": {"type": "integer", "minimum": 1},
+    "order": {"type": "array", "items": {"type": "string"}},
+    "before": {"$ref": "#/$defs/candidate"},
+    "after": {"$ref": "#/$defs/candidate"},
+    "p50_speedup": {"$ref": "#/$defs/nullableNumber"},
+    "p50_reduction_fraction": {"$ref": "#/$defs/nullableNumber"},
+    "quality": {"enum": ["valid", "unstable"]}
+  }
+}

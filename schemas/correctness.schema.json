@@ -1,0 +1,283 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://mini-kv.local/schemas/correctness.schema.json",
+  "title": "Mini Kernel Verifier Correctness Result",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "created_at",
+    "task_id",
+    "operator",
+    "tolerances",
+    "counts",
+    "all_passed",
+    "opcheck",
+    "gradcheck",
+    "cases"
+  ],
+  "properties": {
+    "schema_version": { "$ref": "#/$defs/schemaVersion" },
+    "created_at": { "$ref": "#/$defs/timestamp" },
+    "task_id": { "$ref": "#/$defs/identifier" },
+    "operator": { "$ref": "#/$defs/identifier" },
+    "tolerances": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": false,
+      "properties": {
+        "float16": { "$ref": "#/$defs/tolerance" },
+        "float32": { "$ref": "#/$defs/tolerance" },
+        "float64": { "$ref": "#/$defs/tolerance" }
+      }
+    },
+    "counts": { "$ref": "#/$defs/counts" },
+    "all_passed": { "type": "boolean" },
+    "opcheck": { "$ref": "#/$defs/opcheck" },
+    "gradcheck": { "$ref": "#/$defs/gradcheck" },
+    "cases": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/caseResult" }
+    }
+  },
+  "$defs": {
+    "schemaVersion": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+(?:[-+][0-9A-Za-z.-]+)?$"
+    },
+    "timestamp": { "type": "string", "format": "date-time" },
+    "identifier": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$"
+    },
+    "nullableBoolean": {
+      "oneOf": [
+        { "type": "boolean" },
+        { "type": "null" }
+      ]
+    },
+    "nullableNonnegativeNumber": {
+      "oneOf": [
+        { "type": "number", "minimum": 0 },
+        { "type": "null" }
+      ]
+    },
+    "exception": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "message", "stage"],
+      "properties": {
+        "type": { "type": "string", "minLength": 1 },
+        "message": { "type": "string" },
+        "stage": {
+          "type": "string",
+          "enum": ["input_factory", "reference", "candidate", "opcheck", "gradcheck"]
+        }
+      }
+    },
+    "nullableException": {
+      "oneOf": [
+        { "$ref": "#/$defs/exception" },
+        { "type": "null" }
+      ]
+    },
+    "tolerance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["rtol", "atol"],
+      "properties": {
+        "rtol": { "type": "number", "minimum": 0 },
+        "atol": { "type": "number", "minimum": 0 }
+      }
+    },
+    "counts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["total", "passed", "failed", "core_total", "core_passed"],
+      "properties": {
+        "total": { "type": "integer", "minimum": 0 },
+        "passed": { "type": "integer", "minimum": 0 },
+        "failed": { "type": "integer", "minimum": 0 },
+        "core_total": { "type": "integer", "minimum": 0 },
+        "core_passed": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "tensorMetadata": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["shape", "dtype", "device", "contiguous", "stride", "requires_grad"],
+      "properties": {
+        "shape": {
+          "type": "array",
+          "items": { "type": "integer", "minimum": 0 }
+        },
+        "dtype": { "type": "string", "minLength": 1 },
+        "device": { "type": "string", "minLength": 1 },
+        "contiguous": { "type": "boolean" },
+        "stride": {
+          "type": "array",
+          "items": { "type": "integer" }
+        },
+        "requires_grad": { "type": "boolean" }
+      }
+    },
+    "metrics": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["max_abs_error", "max_rel_error", "mismatch_count"],
+      "properties": {
+        "max_abs_error": { "$ref": "#/$defs/nullableNonnegativeNumber" },
+        "max_rel_error": { "$ref": "#/$defs/nullableNonnegativeNumber" },
+        "mismatch_count": {
+          "oneOf": [
+            { "type": "integer", "minimum": 0 },
+            { "type": "null" }
+          ]
+        }
+      }
+    },
+    "caseResult": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "case_id",
+        "kind",
+        "seed",
+        "input_spec",
+        "expected_outcome",
+        "inputs",
+        "passed",
+        "duration_ms",
+        "metrics",
+        "message",
+        "exception"
+      ],
+      "properties": {
+        "case_id": { "$ref": "#/$defs/identifier" },
+        "kind": {
+          "type": "string",
+          "enum": ["positive", "edge", "negative", "benchmark"]
+        },
+        "seed": { "type": "integer", "minimum": 0 },
+        "input_spec": { "type": "object", "additionalProperties": true },
+        "expected_outcome": {
+          "type": "string",
+          "enum": ["match_reference", "error"]
+        },
+        "inputs": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/tensorMetadata" }
+        },
+        "passed": { "type": "boolean" },
+        "duration_ms": { "type": "number", "minimum": 0 },
+        "metrics": { "$ref": "#/$defs/metrics" },
+        "output": { "$ref": "#/$defs/tensorMetadata" },
+        "message": {
+          "oneOf": [
+            { "type": "string" },
+            { "type": "null" }
+          ]
+        },
+        "exception": { "$ref": "#/$defs/nullableException" },
+        "input_mutated": { "type": "boolean" }
+      }
+    },
+    "opcheckCase": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["case_id", "passed", "results", "exception"],
+      "properties": {
+        "case_id": { "$ref": "#/$defs/identifier" },
+        "passed": { "type": "boolean" },
+        "results": {
+          "type": "object",
+          "additionalProperties": { "type": "string" }
+        },
+        "exception": { "$ref": "#/$defs/nullableException" }
+      }
+    },
+    "opcheck": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["enabled", "passed", "cases"],
+      "properties": {
+        "enabled": { "type": "boolean" },
+        "passed": { "$ref": "#/$defs/nullableBoolean" },
+        "test_utils": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "enum": [
+              "test_schema",
+              "test_autograd_registration",
+              "test_faketensor",
+              "test_aot_dispatch_dynamic"
+            ]
+          }
+        },
+        "cases": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/opcheckCase" }
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "required": ["enabled"],
+            "properties": { "enabled": { "const": true } }
+          },
+          "then": {
+            "required": ["test_utils"],
+            "properties": { "passed": { "type": "boolean" } }
+          },
+          "else": {
+            "properties": {
+              "passed": { "type": "null" },
+              "cases": { "maxItems": 0 }
+            },
+            "not": { "required": ["test_utils"] }
+          }
+        }
+      ]
+    },
+    "gradcheck": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["enabled", "passed", "exception"],
+      "properties": {
+        "enabled": { "type": "boolean" },
+        "passed": { "$ref": "#/$defs/nullableBoolean" },
+        "device": { "type": "string", "enum": ["cpu", "cuda"] },
+        "params": { "type": "object", "additionalProperties": true },
+        "exception": { "$ref": "#/$defs/nullableException" }
+      },
+      "allOf": [
+        {
+          "if": {
+            "required": ["enabled"],
+            "properties": { "enabled": { "const": true } }
+          },
+          "then": {
+            "required": ["device", "params"],
+            "properties": { "passed": { "type": "boolean" } }
+          },
+          "else": {
+            "properties": {
+              "passed": { "type": "null" },
+              "exception": { "type": "null" }
+            },
+            "not": {
+              "anyOf": [
+                { "required": ["device"] },
+                { "required": ["params"] }
+              ]
+            }
+          }
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,274 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://mini-kv.local/schemas/attempt.schema.json",
+  "title": "Mini Kernel Verifier Attempt Manifest",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "attempt_id",
+    "started_at",
+    "finished_at",
+    "duration_ms",
+    "overall_status",
+    "task",
+    "candidate",
+    "environment_key",
+    "stages",
+    "summary",
+    "error",
+    "files"
+  ],
+  "properties": {
+    "schema_version": { "$ref": "#/$defs/schemaVersion" },
+    "attempt_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$"
+    },
+    "started_at": { "$ref": "#/$defs/timestamp" },
+    "finished_at": { "$ref": "#/$defs/timestamp" },
+    "duration_ms": { "type": "number", "minimum": 0 },
+    "overall_status": {
+      "type": "string",
+      "enum": [
+        "passed",
+        "compile_failed",
+        "correctness_failed",
+        "benchmark_failed",
+        "regression_failed",
+        "internal_error"
+      ]
+    },
+    "task": { "$ref": "#/$defs/task" },
+    "candidate": { "$ref": "#/$defs/candidate" },
+    "environment_key": { "$ref": "#/$defs/sha256" },
+    "stages": { "$ref": "#/$defs/stages" },
+    "summary": { "$ref": "#/$defs/summary" },
+    "error": {
+      "oneOf": [
+        { "$ref": "#/$defs/error" },
+        { "type": "null" }
+      ]
+    },
+    "files": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/file" }
+    }
+  },
+  "$defs": {
+    "schemaVersion": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+(?:[-+][0-9A-Za-z.-]+)?$"
+    },
+    "timestamp": { "type": "string", "format": "date-time" },
+    "identifier": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$"
+    },
+    "qualifiedOperator": {
+      "type": "string",
+      "pattern": "^[A-Za-z_][A-Za-z0-9_]*::[A-Za-z_][A-Za-z0-9_]*$"
+    },
+    "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+    "relativePath": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^(?!/)(?!\\.\\.(?:/|$))(?!.*(?:/)\\.\\.(?:/|$)).+$"
+    },
+    "nullableSha256": {
+      "oneOf": [
+        { "$ref": "#/$defs/sha256" },
+        { "type": "null" }
+      ]
+    },
+    "nullableBoolean": {
+      "oneOf": [
+        { "type": "boolean" },
+        { "type": "null" }
+      ]
+    },
+    "nullableNonnegativeNumber": {
+      "oneOf": [
+        { "type": "number", "minimum": 0 },
+        { "type": "null" }
+      ]
+    },
+    "task": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "operator", "operator_version", "card_sha256", "suite_sha256"],
+      "properties": {
+        "id": { "$ref": "#/$defs/identifier" },
+        "operator": { "$ref": "#/$defs/identifier" },
+        "operator_version": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "card_sha256": { "$ref": "#/$defs/sha256" },
+        "suite_sha256": { "$ref": "#/$defs/nullableSha256" }
+      }
+    },
+    "candidate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "operator", "source_sha256", "git_commit", "git_dirty"],
+      "properties": {
+        "id": { "$ref": "#/$defs/identifier" },
+        "operator": { "$ref": "#/$defs/qualifiedOperator" },
+        "source_sha256": { "$ref": "#/$defs/sha256" },
+        "git_commit": {
+          "oneOf": [
+            {
+              "type": "string",
+              "pattern": "^(?:[0-9a-f]{40}|[0-9a-f]{64})$"
+            },
+            { "type": "null" }
+          ]
+        },
+        "git_dirty": { "type": "boolean" }
+      }
+    },
+    "stage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status", "result_path"],
+      "properties": {
+        "status": {
+          "type": "string",
+          "enum": ["passed", "failed", "skipped", "not_requested"]
+        },
+        "result_path": {
+          "oneOf": [
+            { "$ref": "#/$defs/relativePath" },
+            { "type": "null" }
+          ]
+        }
+      }
+    },
+    "stages": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["compile", "correctness", "benchmark", "profile", "regression"],
+      "properties": {
+        "compile": { "$ref": "#/$defs/stage" },
+        "correctness": { "$ref": "#/$defs/stage" },
+        "benchmark": { "$ref": "#/$defs/stage" },
+        "profile": { "$ref": "#/$defs/stage" },
+        "regression": { "$ref": "#/$defs/stage" }
+      }
+    },
+    "correctnessSummary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "total",
+        "passed",
+        "failed",
+        "core_total",
+        "core_passed",
+        "opcheck_passed",
+        "gradcheck_passed"
+      ],
+      "properties": {
+        "total": { "type": "integer", "minimum": 0 },
+        "passed": { "type": "integer", "minimum": 0 },
+        "failed": { "type": "integer", "minimum": 0 },
+        "core_total": { "type": "integer", "minimum": 0 },
+        "core_passed": { "type": "integer", "minimum": 0 },
+        "opcheck_passed": { "$ref": "#/$defs/nullableBoolean" },
+        "gradcheck_passed": { "$ref": "#/$defs/nullableBoolean" }
+      }
+    },
+    "benchmarkSummary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "primary_case_id",
+        "candidate_p50_us",
+        "candidate_p95_us",
+        "reference_p50_us",
+        "speedup",
+        "geomean_speedup",
+        "quality"
+      ],
+      "properties": {
+        "primary_case_id": { "$ref": "#/$defs/identifier" },
+        "candidate_p50_us": { "$ref": "#/$defs/nullableNonnegativeNumber" },
+        "candidate_p95_us": { "$ref": "#/$defs/nullableNonnegativeNumber" },
+        "reference_p50_us": { "$ref": "#/$defs/nullableNonnegativeNumber" },
+        "speedup": { "$ref": "#/$defs/nullableNonnegativeNumber" },
+        "geomean_speedup": { "$ref": "#/$defs/nullableNonnegativeNumber" },
+        "quality": { "type": "string", "enum": ["valid", "unstable"] }
+      }
+    },
+    "regressionSummary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status"],
+      "properties": {
+        "status": {
+          "type": "string",
+          "enum": [
+            "PASS",
+            "WARN_NOISY",
+            "FAIL",
+            "NEEDS_CONFIRMATION",
+            "INCOMPARABLE",
+            "NO_BASELINE",
+            "NOT_REQUESTED"
+          ]
+        }
+      }
+    },
+    "summary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["correctness", "benchmark", "regression"],
+      "properties": {
+        "correctness": {
+          "oneOf": [
+            { "$ref": "#/$defs/correctnessSummary" },
+            { "type": "null" }
+          ]
+        },
+        "benchmark": {
+          "oneOf": [
+            { "$ref": "#/$defs/benchmarkSummary" },
+            { "type": "null" }
+          ]
+        },
+        "regression": {
+          "oneOf": [
+            { "$ref": "#/$defs/regressionSummary" },
+            { "type": "null" }
+          ]
+        }
+      }
+    },
+    "error": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "message"],
+      "properties": {
+        "schema_version": { "$ref": "#/$defs/schemaVersion" },
+        "created_at": { "$ref": "#/$defs/timestamp" },
+        "type": { "type": "string", "minLength": 1 },
+        "message": { "type": "string" },
+        "stage": { "type": "string", "minLength": 1 },
+        "traceback": { "type": "string" }
+      }
+    },
+    "file": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "path", "sha256", "size_bytes"],
+      "properties": {
+        "kind": { "type": "string", "minLength": 1 },
+        "path": { "$ref": "#/$defs/relativePath" },
+        "sha256": { "$ref": "#/$defs/sha256" },
+        "size_bytes": { "type": "integer", "minimum": 0 }
+      }
+    }
+  }
+}

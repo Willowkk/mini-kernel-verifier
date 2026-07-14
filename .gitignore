@@ -1,0 +1,28 @@
+# Python-generated files
+__pycache__/
+*.py[oc]
+build/
+dist/
+wheels/
+*.egg-info
+.pytest_cache/
+.ruff_cache/
+.coverage
+coverage.xml
+
+# Virtual environments
+.venv
+.venv/
+.direnv/
+.cache/
+
+# Local CUDA extension and verifier outputs
+.build/
+artifacts/
+*.so
+*.o
+*.ncu-rep
+compile_commands.json
+
+# Local benchmark baselines are explicitly promoted and may be committed.
+baselines/*.pending.json

@@ -1,0 +1,511 @@
+{
+  "after": {
+    "build_key": "a34768df6fe45b33d4aa28136a790068c2926555efa9169360e32433cfc04135",
+    "candidate_id": "rmsnorm_v1_block_reduce",
+    "candidate_manifest_sha256": "33be6d8df45429a80fb5f2da51f4027803d12b327818e16cd3da71ad75c8f1d3",
+    "kernel_name": "rmsnorm_block_reduce_kernel",
+    "metrics": {
+      "achieved_active_warps_per_sm": 42.931051,
+      "achieved_occupancy_pct": 89.43969,
+      "allocated_registers_per_thread": 40,
+      "block_threads": 256,
+      "dram_bandwidth_gb_s": 186.727735,
+      "dram_frequency_ghz": 13.964377,
+      "dram_throughput_pct": 55.018743,
+      "grid_blocks": 1024,
+      "issue_active_pct": 51.473607,
+      "issued_warps_per_scheduler": 0.56,
+      "kernel_static_shared_memory_bytes": 1024.0,
+      "l1_hit_rate_pct": 50.272152,
+      "l1_throughput_pct": 70.391863,
+      "l2_hit_rate_pct": 37.932619,
+      "l2_throughput_pct": 42.564802,
+      "launched_threads": 262144,
+      "memory_throughput_pct": 63.729227,
+      "ncu_duration_us": 62.88,
+      "registers_per_thread": 34,
+      "sm_count": 46,
+      "sm_frequency_mhz": 807.185115,
+      "sm_throughput_pct": 63.729227,
+      "theoretical_active_warps_per_sm": 48.0,
+      "theoretical_occupancy_pct": 100.0,
+      "top_warp_stalls": [
+        {
+          "cycles_per_issue": 6.245406,
+          "reason": "long_scoreboard"
+        },
+        {
+          "cycles_per_issue": 3.843302,
+          "reason": "not_selected"
+        },
+        {
+          "cycles_per_issue": 1.979876,
+          "reason": "wait"
+        },
+        {
+          "cycles_per_issue": 1.888378,
+          "reason": "barrier"
+        },
+        {
+          "cycles_per_issue": 1.050149,
+          "reason": "math_pipe_throttle"
+        },
+        {
+          "cycles_per_issue": 1.029488,
+          "reason": "short_scoreboard"
+        },
+        {
+          "cycles_per_issue": 0.638774,
+          "reason": "mio_throttle"
+        },
+        {
+          "cycles_per_issue": 0.152684,
+          "reason": "lg_throttle"
+        }
+      ],
+      "total_shared_memory_bytes": 2048.0,
+      "warp_cycles_per_issued_instruction": 19.064955,
+      "warp_stalls_cycles_per_issue": {
+        "barrier": 1.888378,
+        "lg_throttle": 0.152684,
+        "long_scoreboard": 6.245406,
+        "math_pipe_throttle": 1.050149,
+        "mio_throttle": 0.638774,
+        "not_selected": 3.843302,
+        "short_scoreboard": 1.029488,
+        "wait": 1.979876
+      },
+      "waves_per_sm": 3.71
+    },
+    "metrics_csv_path": "artifacts/profiles/rmsnorm_v1/20260713T095734_398609_rmsnorm_v1_block_reduce/report_validation_stdout.log",
+    "metrics_csv_sha256": "3767d16f02db6d1348debce2b9e568d2df0ff64d9687ac47c058610c45e51a0f",
+    "ncu_version": "NVIDIA (R) Nsight Compute Command Line Profiler\nCopyright (c) 2018-2025 NVIDIA Corporation\nVersion 2025.2.1.0 (build 35987062) (public-release)",
+    "operator": "mini_kv::rmsnorm_v1_block_reduce",
+    "profile_artifact_path": "artifacts/profiles/rmsnorm_v1/20260713T095734_398609_rmsnorm_v1_block_reduce",
+    "profile_metadata_sha256": "2df8ca96447920ab69c3b4460457503084966d3fd9f2c99db2ad682e28542f26",
+    "profile_seed": 1921276941393374541,
+    "raw_metrics": {
+      "dram__bytes.sum.per_second": {
+        "unit": "Gbyte/s",
+        "value": 186.727735
+      },
+      "dram__cycles_elapsed.avg.per_second": {
+        "unit": "Ghz",
+        "value": 13.964377
+      },
+      "gpc__cycles_elapsed.avg.per_second": {
+        "unit": "Mhz",
+        "value": 807.185115
+      },
+      "gpu__compute_memory_throughput.avg.pct_of_peak_sustained_elapsed": {
+        "unit": "%",
+        "value": 63.729227
+      },
+      "gpu__dram_throughput.avg.pct_of_peak_sustained_elapsed": {
+        "unit": "%",
+        "value": 55.018743
+      },
+      "gpu__time_duration.avg": {
+        "unit": "us",
+        "value": 62.88
+      },
+      "l1tex__t_sector_hit_rate.pct": {
+        "unit": "%",
+        "value": 50.272152
+      },
+      "l1tex__throughput.avg.pct_of_peak_sustained_active": {
+        "unit": "%",
+        "value": 70.391863
+      },
+      "launch__block_size": {
+        "unit": "",
+        "value": 256.0
+      },
+      "launch__grid_size": {
+        "unit": "",
+        "value": 1024.0
+      },
+      "launch__registers_per_thread": {
+        "unit": "register/thread",
+        "value": 34.0
+      },
+      "launch__registers_per_thread_allocated": {
+        "unit": "register/thread",
+        "value": 40.0
+      },
+      "launch__shared_mem_per_block": {
+        "unit": "Kbyte/block",
+        "value": 2.048
+      },
+      "launch__shared_mem_per_block_static": {
+        "unit": "Kbyte/block",
+        "value": 1.024
+      },
+      "launch__sm_count": {
+        "unit": "SM",
+        "value": 46.0
+      },
+      "launch__thread_count": {
+        "unit": "thread",
+        "value": 262144.0
+      },
+      "launch__waves_per_multiprocessor": {
+        "unit": "",
+        "value": 3.71
+      },
+      "lts__t_sector_hit_rate.pct": {
+        "unit": "%",
+        "value": 37.932619
+      },
+      "lts__throughput.avg.pct_of_peak_sustained_elapsed": {
+        "unit": "%",
+        "value": 42.564802
+      },
+      "sm__issue_active.avg.pct_of_peak_sustained_elapsed": {
+        "unit": "%",
+        "value": 51.473607
+      },
+      "sm__maximum_warps_avg_per_active_cycle": {
+        "unit": "warp",
+        "value": 48.0
+      },
+      "sm__maximum_warps_per_active_cycle_pct": {
+        "unit": "%",
+        "value": 100.0
+      },
+      "sm__throughput.avg.pct_of_peak_sustained_elapsed": {
+        "unit": "%",
+        "value": 63.729227
+      },
+      "sm__warps_active.avg.pct_of_peak_sustained_active": {
+        "unit": "%",
+        "value": 89.43969
+      },
+      "sm__warps_active.avg.per_cycle_active": {
+        "unit": "warp",
+        "value": 42.931051
+      },
+      "smsp__average_warps_active_per_inst_executed.ratio": {
+        "unit": "cycle",
+        "value": 19.064955
+      },
+      "smsp__average_warps_issue_stalled_barrier_per_issue_active.ratio": {
+        "unit": "inst",
+        "value": 1.888378
+      },
+      "smsp__average_warps_issue_stalled_lg_throttle_per_issue_active.ratio": {
+        "unit": "inst",
+        "value": 0.152684
+      },
+      "smsp__average_warps_issue_stalled_long_scoreboard_per_issue_active.ratio": {
+        "unit": "inst",
+        "value": 6.245406
+      },
+      "smsp__average_warps_issue_stalled_math_pipe_throttle_per_issue_active.ratio": {
+        "unit": "inst",
+        "value": 1.050149
+      },
+      "smsp__average_warps_issue_stalled_mio_throttle_per_issue_active.ratio": {
+        "unit": "inst",
+        "value": 0.638774
+      },
+      "smsp__average_warps_issue_stalled_not_selected_per_issue_active.ratio": {
+        "unit": "inst",
+        "value": 3.843302
+      },
+      "smsp__average_warps_issue_stalled_short_scoreboard_per_issue_active.ratio": {
+        "unit": "inst",
+        "value": 1.029488
+      },
+      "smsp__average_warps_issue_stalled_wait_per_issue_active.ratio": {
+        "unit": "inst",
+        "value": 1.979876
+      },
+      "smsp__issue_active.avg.per_cycle_active": {
+        "unit": "",
+        "value": 0.56
+      }
+    },
+    "report_path": "artifacts/profiles/rmsnorm_v1/20260713T095734_398609_rmsnorm_v1_block_reduce/profile.ncu-rep",
+    "report_sha256": "d8d3efc90e4866ec1b4fd1355b3baeecdda87734897aedae21f3abb116b55110",
+    "shared_library_sha256": "5717cb3c5149d111107efb6542c7894e69ab97e22ba1ba64319b27aac935df6e",
+    "source_sha256": "70723b6a00995a0055588189d80872f4325a9cc984bfb4416b97247224102c30",
+    "task_card_sha256": "a9268a391e77b4c126590853047bffab5af405bada5ffc0899e4262b88aff020"
+  },
+  "before": {
+    "build_key": "595900a5348edb9833b98a9160124507b299126ecf0550fca3ff1d05370b385e",
+    "candidate_id": "rmsnorm_v0_naive",
+    "candidate_manifest_sha256": "a012398c2eef4bb21f02bac925cf7d5a7fd209add10a58f830f6b6aeca92fc12",
+    "kernel_name": "rmsnorm_naive_kernel",
+    "metrics": {
+      "achieved_active_warps_per_sm": 7.995998,
+      "achieved_occupancy_pct": 16.658329,
+      "allocated_registers_per_thread": 32,
+      "block_threads": 256,
+      "dram_bandwidth_gb_s": 4.109553,
+      "dram_frequency_ghz": 10.990796,
+      "dram_throughput_pct": 1.209281,
+      "grid_blocks": 4,
+      "issue_active_pct": 0.152985,
+      "issued_warps_per_scheduler": 0.02,
+      "kernel_static_shared_memory_bytes": 0.0,
+      "l1_hit_rate_pct": 95.351388,
+      "l1_throughput_pct": 61.494578,
+      "l2_hit_rate_pct": 85.188499,
+      "l2_throughput_pct": 9.315492,
+      "launched_threads": 1024,
+      "memory_throughput_pct": 9.315492,
+      "ncu_duration_us": 6007.808,
+      "registers_per_thread": 30,
+      "sm_count": 46,
+      "sm_frequency_mhz": 944.752396,
+      "sm_throughput_pct": 0.401113,
+      "theoretical_active_warps_per_sm": 48.0,
+      "theoretical_occupancy_pct": 100.0,
+      "top_warp_stalls": [
+        {
+          "cycles_per_issue": 60.559308,
+          "reason": "lg_throttle"
+        },
+        {
+          "cycles_per_issue": 45.046998,
+          "reason": "long_scoreboard"
+        },
+        {
+          "cycles_per_issue": 1.54493,
+          "reason": "wait"
+        },
+        {
+          "cycles_per_issue": 0.155317,
+          "reason": "not_selected"
+        },
+        {
+          "cycles_per_issue": 0.006232,
+          "reason": "short_scoreboard"
+        },
+        {
+          "cycles_per_issue": 0.002472,
+          "reason": "math_pipe_throttle"
+        },
+        {
+          "cycles_per_issue": 0.0,
+          "reason": "barrier"
+        },
+        {
+          "cycles_per_issue": 0.0,
+          "reason": "mio_throttle"
+        }
+      ],
+      "total_shared_memory_bytes": 1024.0,
+      "warp_cycles_per_issued_instruction": 108.024312,
+      "warp_stalls_cycles_per_issue": {
+        "barrier": 0.0,
+        "lg_throttle": 60.559308,
+        "long_scoreboard": 45.046998,
+        "math_pipe_throttle": 0.002472,
+        "mio_throttle": 0.0,
+        "not_selected": 0.155317,
+        "short_scoreboard": 0.006232,
+        "wait": 1.54493
+      },
+      "waves_per_sm": 0.01
+    },
+    "metrics_csv_path": "artifacts/profiles/rmsnorm_v1/20260713T095722_249408_rmsnorm_v0_naive/report_validation_stdout.log",
+    "metrics_csv_sha256": "63c80313e69548de1787b42c9908dd01a5a21624577a5573aff42c9346e5f352",
+    "ncu_version": "NVIDIA (R) Nsight Compute Command Line Profiler\nCopyright (c) 2018-2025 NVIDIA Corporation\nVersion 2025.2.1.0 (build 35987062) (public-release)",
+    "operator": "mini_kv::rmsnorm_v0_naive",
+    "profile_artifact_path": "artifacts/profiles/rmsnorm_v1/20260713T095722_249408_rmsnorm_v0_naive",
+    "profile_metadata_sha256": "c4e9c2b563570f287817fae8cba9efd6c00dfe8838058e626f16b086e17a7670",
+    "profile_seed": 1921276941393374541,
+    "raw_metrics": {
+      "dram__bytes.sum.per_second": {
+        "unit": "Gbyte/s",
+        "value": 4.109553
+      },
+      "dram__cycles_elapsed.avg.per_second": {
+        "unit": "Ghz",
+        "value": 10.990796
+      },
+      "gpc__cycles_elapsed.avg.per_second": {
+        "unit": "Mhz",
+        "value": 944.752396
+      },
+      "gpu__compute_memory_throughput.avg.pct_of_peak_sustained_elapsed": {
+        "unit": "%",
+        "value": 9.315492
+      },
+      "gpu__dram_throughput.avg.pct_of_peak_sustained_elapsed": {
+        "unit": "%",
+        "value": 1.209281
+      },
+      "gpu__time_duration.avg": {
+        "unit": "ms",
+        "value": 6.007808
+      },
+      "l1tex__t_sector_hit_rate.pct": {
+        "unit": "%",
+        "value": 95.351388
+      },
+      "l1tex__throughput.avg.pct_of_peak_sustained_active": {
+        "unit": "%",
+        "value": 61.494578
+      },
+      "launch__block_size": {
+        "unit": "",
+        "value": 256.0
+      },
+      "launch__grid_size": {
+        "unit": "",
+        "value": 4.0
+      },
+      "launch__registers_per_thread": {
+        "unit": "register/thread",
+        "value": 30.0
+      },
+      "launch__registers_per_thread_allocated": {
+        "unit": "register/thread",
+        "value": 32.0
+      },
+      "launch__shared_mem_per_block": {
+        "unit": "Kbyte/block",
+        "value": 1.024
+      },
+      "launch__shared_mem_per_block_static": {
+        "unit": "byte/block",
+        "value": 0.0
+      },
+      "launch__sm_count": {
+        "unit": "SM",
+        "value": 46.0
+      },
+      "launch__thread_count": {
+        "unit": "thread",
+        "value": 1024.0
+      },
+      "launch__waves_per_multiprocessor": {
+        "unit": "",
+        "value": 0.01
+      },
+      "lts__t_sector_hit_rate.pct": {
+        "unit": "%",
+        "value": 85.188499
+      },
+      "lts__throughput.avg.pct_of_peak_sustained_elapsed": {
+        "unit": "%",
+        "value": 9.315492
+      },
+      "sm__issue_active.avg.pct_of_peak_sustained_elapsed": {
+        "unit": "%",
+        "value": 0.152985
+      },
+      "sm__maximum_warps_avg_per_active_cycle": {
+        "unit": "warp",
+        "value": 48.0
+      },
+      "sm__maximum_warps_per_active_cycle_pct": {
+        "unit": "%",
+        "value": 100.0
+      },
+      "sm__throughput.avg.pct_of_peak_sustained_elapsed": {
+        "unit": "%",
+        "value": 0.401113
+      },
+      "sm__warps_active.avg.pct_of_peak_sustained_active": {
+        "unit": "%",
+        "value": 16.658329
+      },
+      "sm__warps_active.avg.per_cycle_active": {
+        "unit": "warp",
+        "value": 7.995998
+      },
+      "smsp__average_warps_active_per_inst_executed.ratio": {
+        "unit": "cycle",
+        "value": 108.024312
+      },
+      "smsp__average_warps_issue_stalled_barrier_per_issue_active.ratio": {
+        "unit": "inst",
+        "value": 0.0
+      },
+      "smsp__average_warps_issue_stalled_lg_throttle_per_issue_active.ratio": {
+        "unit": "inst",
+        "value": 60.559308
+      },
+      "smsp__average_warps_issue_stalled_long_scoreboard_per_issue_active.ratio": {
+        "unit": "inst",
+        "value": 45.046998
+      },
+      "smsp__average_warps_issue_stalled_math_pipe_throttle_per_issue_active.ratio": {
+        "unit": "inst",
+        "value": 0.002472
+      },
+      "smsp__average_warps_issue_stalled_mio_throttle_per_issue_active.ratio": {
+        "unit": "inst",
+        "value": 0.0
+      },
+      "smsp__average_warps_issue_stalled_not_selected_per_issue_active.ratio": {
+        "unit": "inst",
+        "value": 0.155317
+      },
+      "smsp__average_warps_issue_stalled_short_scoreboard_per_issue_active.ratio": {
+        "unit": "inst",
+        "value": 0.006232
+      },
+      "smsp__average_warps_issue_stalled_wait_per_issue_active.ratio": {
+        "unit": "inst",
+        "value": 1.54493
+      },
+      "smsp__issue_active.avg.per_cycle_active": {
+        "unit": "",
+        "value": 0.02
+      }
+    },
+    "report_path": "artifacts/profiles/rmsnorm_v1/20260713T095722_249408_rmsnorm_v0_naive/profile.ncu-rep",
+    "report_sha256": "b162038a7299506169940132b56aa4ed8653a4790e14a7f1e9c9a33c28d8fd49",
+    "shared_library_sha256": "91c34e2978537253f599da7a1d6722d59c7cf1db6cd10fc2d9f5cdc9cd9db5e8",
+    "source_sha256": "159dea3014ad9098466b87bbf82819d13d1258b7ce5c4803586f95c1b43c815b",
+    "task_card_sha256": "a9268a391e77b4c126590853047bffab5af405bada5ffc0899e4262b88aff020"
+  },
+  "benchmark_evidence": {
+    "after_p50_us": 18.015999346971512,
+    "after_p95_us": 32.64159895479679,
+    "before_p50_us": 1956.0959935188293,
+    "before_p95_us": 2632.9216480255127,
+    "comparison_path": "artifacts/comparisons/rmsnorm_v1/20260713T060300_026_rmsnorm_v0_naive_vs_rmsnorm_v1_block_reduce/comparison.json",
+    "comparison_sha256": "7ae33a98b07eacbd1f85f38dcf131b9b8a712fffda43fafc84d745becfc51f2e",
+    "p50_reduction_fraction": 0.9907898183899644,
+    "p50_speedup": 108.5754920305128,
+    "quality": "valid",
+    "seed": 4180273870061218962,
+    "task_card_sha256": "a9268a391e77b4c126590853047bffab5af405bada5ffc0899e4262b88aff020",
+    "timer": "cuda_event"
+  },
+  "case_id": "bench_1024x4096_fp16",
+  "created_at": "2026-07-13T10:05:32.612Z",
+  "deltas": {
+    "achieved_occupancy_delta_percentage_points": 72.781361,
+    "dram_bandwidth_multiplier": 45.43748067003881,
+    "dram_throughput_delta_percentage_points": 53.809462,
+    "grid_blocks_multiplier": 256.0,
+    "launched_threads_multiplier": 256.0,
+    "ncu_profile_duration_ratio": 95.5440203562341,
+    "waves_per_sm_delta": 3.7
+  },
+  "diagnostic_flags": {
+    "after_dominant_warp_stall": "long_scoreboard",
+    "after_speed_of_light_balance": "balanced",
+    "before_dominant_warp_stall": "lg_throttle",
+    "before_grid_underfills_device": true
+  },
+  "environment_key": "a96ae9a15a0b6d7131ea170171d3ef1d16eb2fcedbcb8bda2a5621ab2b168a9a",
+  "input_spec": {
+    "dtype": "float16",
+    "eps": 1e-05,
+    "shape": [
+      1024,
+      4096
+    ]
+  },
+  "measurement_note": "CUDA Event A/B timing is the latency source of truth. NCU duration is captured under multi-section metric replay and is retained only as profiler context.",
+  "schema_version": "1.0.0",
+  "task_id": "rmsnorm_v1"
+}

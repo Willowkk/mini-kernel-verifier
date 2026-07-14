@@ -1,0 +1,197 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://mini-kv.local/schemas/task-card.schema.json",
+  "title": "Mini Kernel Verifier Task Card",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "task_id",
+    "operator",
+    "operator_version",
+    "reference",
+    "input_factory",
+    "candidate",
+    "cases",
+    "tolerances"
+  ],
+  "properties": {
+    "schema_version": { "$ref": "#/$defs/schemaVersion" },
+    "task_id": { "$ref": "#/$defs/identifier" },
+    "operator": { "$ref": "#/$defs/identifier" },
+    "operator_version": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64
+    },
+    "reference": { "$ref": "#/$defs/importPath" },
+    "input_factory": { "$ref": "#/$defs/importPath" },
+    "candidate": { "$ref": "#/$defs/relativePath" },
+    "device": {
+      "type": "string",
+      "enum": ["cuda", "cpu"],
+      "default": "cuda"
+    },
+    "seed": {
+      "type": "integer",
+      "minimum": 0,
+      "default": 1337
+    },
+    "cases": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/case" }
+    },
+    "tolerances": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": false,
+      "properties": {
+        "float16": { "$ref": "#/$defs/tolerance" },
+        "float32": { "$ref": "#/$defs/tolerance" },
+        "float64": { "$ref": "#/$defs/tolerance" }
+      }
+    },
+    "opcheck": { "$ref": "#/$defs/opcheck" },
+    "gradcheck": { "$ref": "#/$defs/gradcheck" },
+    "benchmark": { "$ref": "#/$defs/benchmark" },
+    "regression": { "$ref": "#/$defs/regression" }
+  },
+  "$defs": {
+    "schemaVersion": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+(?:[-+][0-9A-Za-z.-]+)?$"
+    },
+    "identifier": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$"
+    },
+    "relativePath": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^(?!/)(?!\\.\\.(?:/|$))(?!.*(?:/)\\.\\.(?:/|$)).+$"
+    },
+    "importPath": {
+      "type": "string",
+      "pattern": "^[A-Za-z_][A-Za-z0-9_.]*:[A-Za-z_][A-Za-z0-9_]*$"
+    },
+    "stringList": {
+      "type": "array",
+      "items": { "type": "string", "minLength": 1 },
+      "uniqueItems": true
+    },
+    "case": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "params"],
+      "properties": {
+        "id": { "$ref": "#/$defs/identifier" },
+        "kind": {
+          "type": "string",
+          "enum": ["positive", "edge", "negative", "benchmark"],
+          "default": "positive"
+        },
+        "params": {
+          "type": "object",
+          "additionalProperties": true,
+          "properties": {
+            "dtype": {
+              "type": "string",
+              "enum": ["float16", "float32", "float64", "int32"]
+            }
+          }
+        },
+        "expected_error": { "type": "string", "minLength": 1 }
+      },
+      "allOf": [
+        {
+          "if": {
+            "required": ["kind"],
+            "properties": { "kind": { "const": "negative" } }
+          },
+          "then": { "required": ["expected_error"] },
+          "else": { "not": { "required": ["expected_error"] } }
+        }
+      ]
+    },
+    "tolerance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["rtol", "atol"],
+      "properties": {
+        "rtol": { "type": "number", "minimum": 0 },
+        "atol": { "type": "number", "minimum": 0 }
+      }
+    },
+    "opcheck": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "enabled": { "type": "boolean", "default": true },
+        "case_ids": { "$ref": "#/$defs/stringList" },
+        "test_utils": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "enum": [
+              "test_schema",
+              "test_autograd_registration",
+              "test_faketensor",
+              "test_aot_dispatch_dynamic"
+            ]
+          }
+        }
+      }
+    },
+    "gradcheck": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "enabled": { "type": "boolean", "default": false },
+        "params": { "type": "object", "additionalProperties": true },
+        "device": { "type": "string", "enum": ["cpu", "cuda"] },
+        "eps": { "type": "number", "minimum": 0 },
+        "atol": { "type": "number", "minimum": 0 },
+        "rtol": { "type": "number", "minimum": 0 }
+      }
+    },
+    "benchmark": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "enabled": { "type": "boolean", "default": true },
+        "case_ids": { "$ref": "#/$defs/stringList" },
+        "warmup": { "type": "integer", "minimum": 0 },
+        "iterations": { "type": "integer", "minimum": 1 },
+        "repeats": { "type": "integer", "minimum": 3 },
+        "max_cv": { "type": "number", "minimum": 0 },
+        "max_p95_cv": { "type": "number", "minimum": 0 },
+        "primary_case_id": {
+          "oneOf": [
+            { "$ref": "#/$defs/identifier" },
+            { "type": "null" }
+          ]
+        }
+      }
+    },
+    "regression": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "enabled": { "type": "boolean", "default": true },
+        "baseline": {
+          "oneOf": [
+            { "$ref": "#/$defs/relativePath" },
+            { "type": "null" }
+          ]
+        },
+        "max_p50_regression": { "type": "number", "minimum": 0 },
+        "max_p95_regression": { "type": "number", "minimum": 0 },
+        "confirm_breaches": { "type": "boolean" }
+      }
+    }
+  }
+}

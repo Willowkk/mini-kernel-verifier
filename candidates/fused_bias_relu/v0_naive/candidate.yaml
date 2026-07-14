@@ -1,0 +1,13 @@
+schema_version: "1.0.0"
+candidate_id: fused_bias_relu_v0_naive
+operator: mini_kv::fused_bias_relu_v0
+sources:
+  - register.cpp
+  - fused_bias_relu_cuda.cu
+build:
+  cxx_standard: 17
+  cxx_flags:
+    - -O3
+  cuda_flags:
+    - -O3
+    - -lineinfo

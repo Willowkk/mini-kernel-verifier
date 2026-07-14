@@ -1,0 +1,318 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://mini-kv.local/schemas/profile-comparison.schema.json",
+  "title": "Validated Nsight Compute A/B comparison bound to CUDA Event evidence",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "created_at",
+    "task_id",
+    "case_id",
+    "input_spec",
+    "environment_key",
+    "before",
+    "after",
+    "benchmark_evidence",
+    "deltas",
+    "diagnostic_flags",
+    "measurement_note"
+  ],
+  "$defs": {
+    "nonemptyString": {
+      "type": "string",
+      "minLength": 1
+    },
+    "sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "nonnegativeNumber": {
+      "type": "number",
+      "minimum": 0
+    },
+    "positiveNumber": {
+      "type": "number",
+      "exclusiveMinimum": 0
+    },
+    "rawMetric": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["value", "unit"],
+      "properties": {
+        "value": {"type": "number"},
+        "unit": {"type": "string"}
+      }
+    },
+    "warpStalls": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "lg_throttle",
+        "long_scoreboard",
+        "not_selected",
+        "wait",
+        "barrier",
+        "short_scoreboard",
+        "math_pipe_throttle",
+        "mio_throttle"
+      ],
+      "properties": {
+        "lg_throttle": {"$ref": "#/$defs/nonnegativeNumber"},
+        "long_scoreboard": {"$ref": "#/$defs/nonnegativeNumber"},
+        "not_selected": {"$ref": "#/$defs/nonnegativeNumber"},
+        "wait": {"$ref": "#/$defs/nonnegativeNumber"},
+        "barrier": {"$ref": "#/$defs/nonnegativeNumber"},
+        "short_scoreboard": {"$ref": "#/$defs/nonnegativeNumber"},
+        "math_pipe_throttle": {"$ref": "#/$defs/nonnegativeNumber"},
+        "mio_throttle": {"$ref": "#/$defs/nonnegativeNumber"}
+      }
+    },
+    "stallEntry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["reason", "cycles_per_issue"],
+      "properties": {
+        "reason": {
+          "enum": [
+            "lg_throttle",
+            "long_scoreboard",
+            "not_selected",
+            "wait",
+            "barrier",
+            "short_scoreboard",
+            "math_pipe_throttle",
+            "mio_throttle"
+          ]
+        },
+        "cycles_per_issue": {"$ref": "#/$defs/nonnegativeNumber"}
+      }
+    },
+    "metrics": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "memory_throughput_pct",
+        "dram_throughput_pct",
+        "sm_throughput_pct",
+        "l1_throughput_pct",
+        "l2_throughput_pct",
+        "l1_hit_rate_pct",
+        "l2_hit_rate_pct",
+        "theoretical_occupancy_pct",
+        "achieved_occupancy_pct",
+        "theoretical_active_warps_per_sm",
+        "achieved_active_warps_per_sm",
+        "issue_active_pct",
+        "issued_warps_per_scheduler",
+        "warp_cycles_per_issued_instruction",
+        "grid_blocks",
+        "block_threads",
+        "launched_threads",
+        "sm_count",
+        "waves_per_sm",
+        "registers_per_thread",
+        "allocated_registers_per_thread",
+        "ncu_duration_us",
+        "dram_frequency_ghz",
+        "sm_frequency_mhz",
+        "dram_bandwidth_gb_s",
+        "kernel_static_shared_memory_bytes",
+        "total_shared_memory_bytes",
+        "warp_stalls_cycles_per_issue",
+        "top_warp_stalls"
+      ],
+      "properties": {
+        "memory_throughput_pct": {"$ref": "#/$defs/nonnegativeNumber"},
+        "dram_throughput_pct": {"$ref": "#/$defs/nonnegativeNumber"},
+        "sm_throughput_pct": {"$ref": "#/$defs/nonnegativeNumber"},
+        "l1_throughput_pct": {"$ref": "#/$defs/nonnegativeNumber"},
+        "l2_throughput_pct": {"$ref": "#/$defs/nonnegativeNumber"},
+        "l1_hit_rate_pct": {"$ref": "#/$defs/nonnegativeNumber"},
+        "l2_hit_rate_pct": {"$ref": "#/$defs/nonnegativeNumber"},
+        "theoretical_occupancy_pct": {"$ref": "#/$defs/nonnegativeNumber"},
+        "achieved_occupancy_pct": {"$ref": "#/$defs/nonnegativeNumber"},
+        "theoretical_active_warps_per_sm": {"$ref": "#/$defs/nonnegativeNumber"},
+        "achieved_active_warps_per_sm": {"$ref": "#/$defs/nonnegativeNumber"},
+        "issue_active_pct": {"$ref": "#/$defs/nonnegativeNumber"},
+        "issued_warps_per_scheduler": {"$ref": "#/$defs/nonnegativeNumber"},
+        "warp_cycles_per_issued_instruction": {"$ref": "#/$defs/nonnegativeNumber"},
+        "grid_blocks": {"type": "integer", "minimum": 1},
+        "block_threads": {"type": "integer", "minimum": 1},
+        "launched_threads": {"type": "integer", "minimum": 1},
+        "sm_count": {"type": "integer", "minimum": 1},
+        "waves_per_sm": {"$ref": "#/$defs/nonnegativeNumber"},
+        "registers_per_thread": {"type": "integer", "minimum": 0},
+        "allocated_registers_per_thread": {"type": "integer", "minimum": 0},
+        "ncu_duration_us": {"$ref": "#/$defs/positiveNumber"},
+        "dram_frequency_ghz": {"$ref": "#/$defs/positiveNumber"},
+        "sm_frequency_mhz": {"$ref": "#/$defs/positiveNumber"},
+        "dram_bandwidth_gb_s": {"$ref": "#/$defs/nonnegativeNumber"},
+        "kernel_static_shared_memory_bytes": {"$ref": "#/$defs/nonnegativeNumber"},
+        "total_shared_memory_bytes": {"$ref": "#/$defs/nonnegativeNumber"},
+        "warp_stalls_cycles_per_issue": {"$ref": "#/$defs/warpStalls"},
+        "top_warp_stalls": {
+          "type": "array",
+          "minItems": 8,
+          "maxItems": 8,
+          "items": {"$ref": "#/$defs/stallEntry"}
+        }
+      }
+    },
+    "profile": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "candidate_id",
+        "operator",
+        "kernel_name",
+        "task_card_sha256",
+        "candidate_manifest_sha256",
+        "profile_seed",
+        "ncu_version",
+        "build_key",
+        "source_sha256",
+        "shared_library_sha256",
+        "profile_artifact_path",
+        "profile_metadata_sha256",
+        "report_path",
+        "report_sha256",
+        "metrics_csv_path",
+        "metrics_csv_sha256",
+        "metrics",
+        "raw_metrics"
+      ],
+      "properties": {
+        "candidate_id": {"$ref": "#/$defs/nonemptyString"},
+        "operator": {"$ref": "#/$defs/nonemptyString"},
+        "kernel_name": {"$ref": "#/$defs/nonemptyString"},
+        "task_card_sha256": {"$ref": "#/$defs/sha256"},
+        "candidate_manifest_sha256": {"$ref": "#/$defs/sha256"},
+        "profile_seed": {"type": "integer", "minimum": 0},
+        "ncu_version": {"$ref": "#/$defs/nonemptyString"},
+        "build_key": {"$ref": "#/$defs/sha256"},
+        "source_sha256": {"$ref": "#/$defs/sha256"},
+        "shared_library_sha256": {"$ref": "#/$defs/sha256"},
+        "profile_artifact_path": {"$ref": "#/$defs/nonemptyString"},
+        "profile_metadata_sha256": {"$ref": "#/$defs/sha256"},
+        "report_path": {"$ref": "#/$defs/nonemptyString"},
+        "report_sha256": {"$ref": "#/$defs/sha256"},
+        "metrics_csv_path": {"$ref": "#/$defs/nonemptyString"},
+        "metrics_csv_sha256": {"$ref": "#/$defs/sha256"},
+        "metrics": {"$ref": "#/$defs/metrics"},
+        "raw_metrics": {
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": {"$ref": "#/$defs/rawMetric"}
+        }
+      }
+    }
+  },
+  "properties": {
+    "schema_version": {"const": "1.0.0"},
+    "created_at": {"type": "string", "format": "date-time"},
+    "task_id": {"$ref": "#/$defs/nonemptyString"},
+    "case_id": {"$ref": "#/$defs/nonemptyString"},
+    "input_spec": {"type": "object"},
+    "environment_key": {"$ref": "#/$defs/sha256"},
+    "before": {"$ref": "#/$defs/profile"},
+    "after": {"$ref": "#/$defs/profile"},
+    "benchmark_evidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "comparison_path",
+        "comparison_sha256",
+        "task_card_sha256",
+        "seed",
+        "timer",
+        "quality",
+        "before_p50_us",
+        "before_p95_us",
+        "after_p50_us",
+        "after_p95_us",
+        "p50_speedup",
+        "p50_reduction_fraction"
+      ],
+      "properties": {
+        "comparison_path": {"$ref": "#/$defs/nonemptyString"},
+        "comparison_sha256": {"$ref": "#/$defs/sha256"},
+        "task_card_sha256": {"$ref": "#/$defs/sha256"},
+        "seed": {"type": "integer", "minimum": 0},
+        "timer": {"const": "cuda_event"},
+        "quality": {"const": "valid"},
+        "before_p50_us": {"$ref": "#/$defs/positiveNumber"},
+        "before_p95_us": {"$ref": "#/$defs/positiveNumber"},
+        "after_p50_us": {"$ref": "#/$defs/positiveNumber"},
+        "after_p95_us": {"$ref": "#/$defs/positiveNumber"},
+        "p50_speedup": {"$ref": "#/$defs/positiveNumber"},
+        "p50_reduction_fraction": {"type": "number"}
+      }
+    },
+    "deltas": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "grid_blocks_multiplier",
+        "launched_threads_multiplier",
+        "waves_per_sm_delta",
+        "achieved_occupancy_delta_percentage_points",
+        "dram_throughput_delta_percentage_points",
+        "dram_bandwidth_multiplier",
+        "ncu_profile_duration_ratio"
+      ],
+      "properties": {
+        "grid_blocks_multiplier": {"$ref": "#/$defs/positiveNumber"},
+        "launched_threads_multiplier": {"$ref": "#/$defs/positiveNumber"},
+        "waves_per_sm_delta": {"type": "number"},
+        "achieved_occupancy_delta_percentage_points": {"type": "number"},
+        "dram_throughput_delta_percentage_points": {"type": "number"},
+        "dram_bandwidth_multiplier": {"$ref": "#/$defs/positiveNumber"},
+        "ncu_profile_duration_ratio": {"$ref": "#/$defs/positiveNumber"}
+      }
+    },
+    "diagnostic_flags": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "before_grid_underfills_device",
+        "before_dominant_warp_stall",
+        "after_speed_of_light_balance",
+        "after_dominant_warp_stall"
+      ],
+      "properties": {
+        "before_grid_underfills_device": {"type": "boolean"},
+        "before_dominant_warp_stall": {
+          "enum": [
+            "lg_throttle",
+            "long_scoreboard",
+            "not_selected",
+            "wait",
+            "barrier",
+            "short_scoreboard",
+            "math_pipe_throttle",
+            "mio_throttle"
+          ]
+        },
+        "after_speed_of_light_balance": {
+          "enum": ["memory", "compute", "balanced"]
+        },
+        "after_dominant_warp_stall": {
+          "enum": [
+            "lg_throttle",
+            "long_scoreboard",
+            "not_selected",
+            "wait",
+            "barrier",
+            "short_scoreboard",
+            "math_pipe_throttle",
+            "mio_throttle"
+          ]
+        }
+      }
+    },
+    "measurement_note": {
+      "const": "CUDA Event A/B timing is the latency source of truth. NCU duration is captured under multi-section metric replay and is retained only as profiler context."
+    }
+  }
+}

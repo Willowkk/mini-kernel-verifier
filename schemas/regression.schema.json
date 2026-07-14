@@ -1,0 +1,170 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://mini-kv.local/schemas/regression.schema.json",
+  "title": "Mini Kernel Verifier Regression Result",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "created_at",
+    "task_id",
+    "thresholds",
+    "status",
+    "reason",
+    "baseline",
+    "comparability",
+    "cases"
+  ],
+  "properties": {
+    "schema_version": { "$ref": "#/$defs/schemaVersion" },
+    "created_at": { "$ref": "#/$defs/timestamp" },
+    "task_id": { "$ref": "#/$defs/identifier" },
+    "thresholds": { "$ref": "#/$defs/thresholds" },
+    "status": { "$ref": "#/$defs/overallStatus" },
+    "reason": { "type": "string", "minLength": 1 },
+    "baseline": {
+      "oneOf": [
+        { "$ref": "#/$defs/baselineInfo" },
+        { "type": "string", "minLength": 1 },
+        { "type": "null" }
+      ]
+    },
+    "comparability": { "$ref": "#/$defs/comparability" },
+    "cases": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/caseResult" }
+    }
+  },
+  "$defs": {
+    "schemaVersion": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+(?:[-+][0-9A-Za-z.-]+)?$"
+    },
+    "timestamp": { "type": "string", "format": "date-time" },
+    "identifier": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$"
+    },
+    "overallStatus": {
+      "type": "string",
+      "enum": [
+        "PASS",
+        "WARN_NOISY",
+        "FAIL",
+        "NEEDS_CONFIRMATION",
+        "INCOMPARABLE",
+        "INVALID_BASELINE",
+        "NO_BASELINE",
+        "NOT_REQUESTED"
+      ]
+    },
+    "thresholds": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["max_p50_regression", "max_p95_regression", "confirmation_required"],
+      "properties": {
+        "max_p50_regression": { "type": "number", "minimum": 0 },
+        "max_p95_regression": { "type": "number", "minimum": 0 },
+        "confirmation_required": { "type": "boolean" }
+      }
+    },
+    "baselineInfo": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["path", "attempt_id"],
+      "properties": {
+        "path": { "type": "string", "minLength": 1 },
+        "attempt_id": {
+          "oneOf": [
+            { "type": "string", "minLength": 1, "maxLength": 160 },
+            { "type": "null" }
+          ]
+        }
+      }
+    },
+    "mismatch": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["field", "baseline", "current"],
+      "properties": {
+        "field": {
+          "type": "string",
+          "enum": ["task_id", "operator_version", "suite_sha256", "environment_key"]
+        },
+        "baseline": {},
+        "current": {}
+      }
+    },
+    "comparability": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["matched", "mismatches"],
+      "properties": {
+        "matched": { "type": "boolean" },
+        "mismatches": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/mismatch" }
+        }
+      }
+    },
+    "nullableDelta": {
+      "oneOf": [
+        { "type": "number", "minimum": -1 },
+        { "type": "null" }
+      ]
+    },
+    "caseResult": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["case_id", "status"],
+      "properties": {
+        "case_id": { "$ref": "#/$defs/identifier" },
+        "status": {
+          "type": "string",
+          "enum": ["PASS", "WARN_NOISY", "FAIL", "NEEDS_CONFIRMATION"]
+        },
+        "reason": { "type": "string", "minLength": 1 },
+        "baseline_p50_us": { "type": "number", "exclusiveMinimum": 0 },
+        "current_p50_us": { "type": "number", "minimum": 0 },
+        "p50_delta": { "type": "number", "minimum": -1 },
+        "baseline_p95_us": { "type": "number", "exclusiveMinimum": 0 },
+        "current_p95_us": { "type": "number", "minimum": 0 },
+        "p95_delta": { "type": "number", "minimum": -1 },
+        "initial_breach": { "type": "boolean" },
+        "confirmation_delta": { "$ref": "#/$defs/nullableDelta" },
+        "warnings": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 }
+        }
+      },
+      "oneOf": [
+        {
+          "required": ["reason"],
+          "not": {
+            "anyOf": [
+              { "required": ["baseline_p50_us"] },
+              { "required": ["current_p50_us"] },
+              { "required": ["p50_delta"] }
+            ]
+          }
+        },
+        {
+          "required": [
+            "baseline_p50_us",
+            "current_p50_us",
+            "p50_delta",
+            "baseline_p95_us",
+            "current_p95_us",
+            "p95_delta",
+            "initial_breach",
+            "confirmation_delta",
+            "warnings"
+          ],
+          "not": { "required": ["reason"] }
+        }
+      ]
+    }
+  }
+}
