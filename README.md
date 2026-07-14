@@ -1,11 +1,96 @@
 # Mini Kernel Verifier
 
+[![cpu-ci](https://github.com/Willowkk/mini-kernel-verifier/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Willowkk/mini-kernel-verifier/actions/workflows/ci.yml)
+
 面向 CUDA Custom Operator 的 YAML 驱动自动验证与性能回归平台。输入一张 Task
 Card 和候选 C++/CUDA 源码，平台完成编译、PyTorch Dispatcher 动态加载、数值与契约验证、
 CUDA Event Benchmark、结果归档、排行榜和基线回归判断。
 
 本项目刻意聚焦工程闭环，不负责生成 Kernel。它可以理解为一个更小、更强调可复现构建、
 非法输入契约和证据归档的 KernelBench。
+
+## 快速入口
+
+1. **[Quick Start](#quick-start)**：安装依赖并跑通第一张 Task Card；
+2. **[项目架构图](#项目架构图)**：了解输入、Verifier stages 与结果归档之间的关系；
+3. **性能优化证据**：[RMSNorm 优化分析](docs/rmsnorm_optimization.md) ·
+   [机器可读 Profile 对比](docs/evidence/rmsnorm_profile_comparison.json)。
+
+## Quick Start
+
+前提：Linux/WSL2、Python 3.12、`uv`；运行 CUDA 验证还需要可用的 NVIDIA Driver、CUDA
+Toolkit 和 `nvcc`。
+
+```bash
+git clone https://github.com/Willowkk/mini-kernel-verifier.git
+cd mini-kernel-verifier
+
+uv sync --frozen --extra cu128
+source .venv/bin/activate
+
+python -m mini_kv doctor
+python -m mini_kv validate-task --task tasks/vector_add.yaml
+python -m mini_kv verify --task tasks/vector_add.yaml
+```
+
+无 NVIDIA GPU 时可安装 CPU extra 并运行与 GitHub Actions 相同的静态/单元测试：
+
+```bash
+uv sync --frozen --extra cpu
+pytest -m "not gpu and not profile"
+```
+
+## 项目架构图
+
+```mermaid
+flowchart LR
+    subgraph Inputs[Inputs]
+        A[YAML Task Card]
+        B[Candidate C++ / CUDA]
+        C[PyTorch Reference]
+    end
+
+    subgraph Verifier[Mini Kernel Verifier]
+        D[Strict Loader]
+        E[Content-addressed Compiler]
+        F[PyTorch Dispatcher Load]
+        G[Correctness / Contract / opcheck]
+        H[CUDA Event Benchmark]
+        I[Baseline Regression Gate]
+        P[Nsight Compute Capture]
+    end
+
+    subgraph Outputs[Evidence & Derived Views]
+        J[Attempt + Logs + Source Snapshot]
+        K[Artifact Index]
+        L[Environment-scoped Leaderboard]
+        M[NCU Report + Profile Comparison]
+    end
+
+    A --> D
+    B --> D
+    C --> D
+    D --> E --> F --> G
+    G -->|pass| H --> I --> J
+    G -->|fail| J
+    J --> K --> L
+    E --> P --> M
+```
+
+核心包使用 `src` layout：
+
+```text
+src/mini_kv/
+├── task_card.py       # 严格 YAML/路径校验
+├── compiler.py        # 内容哈希、项目内 build、dispatcher load
+├── correctness.py     # Reference、边界/非法、opcheck、gradcheck
+├── benchmark.py       # CUDA Event、P50/P95、稳定性门禁
+├── artifacts.py       # 原子 JSON、append-only Attempt、Index
+├── regression.py      # pinned baseline、可比性、双批确认
+├── leaderboard.py     # latest-valid、环境分组、几何平均 speedup
+├── profiler.py        # Nsight Compute 单 case capture
+└── profile_analysis.py # NCU 指标解析与 CUDA Event 证据绑定
+```
 
 ## 已实现范围
 
@@ -29,37 +114,6 @@ CUDA Event Benchmark、结果归档、排行榜和基线回归判断。
 - append-only Attempt、Artifact Index、按 suite/GPU 环境分组的 Leaderboard；
 - 固定 RMSNorm case 的 Nsight Compute 报告采集、强校验与结构化 A/B 对比；
 - CPU GitHub Actions 与本机 GPU gate 分层。
-
-## 执行链路
-
-```mermaid
-flowchart TD
-    A[YAML Task Card + Candidate Sources] --> B[Strict validation]
-    B --> C[JIT compile in project-local build cache]
-    C --> D[Load PyTorch dispatcher library]
-    D --> E[Reference + contract cases]
-    E --> F[opcheck + gradcheck]
-    F -->|all pass| G[CUDA Event benchmark]
-    F -->|fail| K[Finalize failed Attempt]
-    G --> H[Pinned-baseline regression]
-    H --> I[Attempt + Artifact Index]
-    I --> J[Environment-scoped Leaderboard]
-```
-
-核心包使用 `src` layout：
-
-```text
-src/mini_kv/
-├── task_card.py       # 严格 YAML/路径校验
-├── compiler.py        # 内容哈希、项目内 build、dispatcher load
-├── correctness.py     # Reference、边界/非法、opcheck、gradcheck
-├── benchmark.py       # CUDA Event、P50/P95、稳定性门禁
-├── artifacts.py       # 原子 JSON、append-only Attempt、Index
-├── regression.py      # pinned baseline、可比性、双批确认
-├── leaderboard.py     # latest-valid、环境分组、几何平均 speedup
-├── profiler.py        # Nsight Compute 单 case capture
-└── profile_analysis.py # NCU 指标解析与 CUDA Event 证据绑定
-```
 
 ## 环境与安装
 
