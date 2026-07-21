@@ -1,0 +1,311 @@
+schema_version: 1.0.0
+task_id: fused_residual_rmsnorm_v0
+operator: fused_residual_rmsnorm
+operator_version: 1.0.0
+reference: mini_kv.references.fused_residual_rmsnorm:reference
+input_factory: mini_kv.references.fused_residual_rmsnorm:make_inputs
+candidate: candidates/fused_residual_rmsnorm/v0_naive
+device: cuda
+seed: 20260721
+cases:
+- id: core_1x31_fp32
+  kind: positive
+  params:
+    shape:
+    - 1
+    - 31
+    dtype: float32
+    eps: 1.0e-05
+- id: core_1x32_fp32
+  kind: positive
+  params:
+    shape:
+    - 1
+    - 32
+    dtype: float32
+    eps: 1.0e-05
+- id: core_1x33_fp32
+  kind: positive
+  params:
+    shape:
+    - 1
+    - 33
+    dtype: float32
+    eps: 1.0e-05
+- id: core_4x127_fp32
+  kind: positive
+  params:
+    shape:
+    - 4
+    - 127
+    dtype: float32
+    eps: 1.0e-05
+- id: core_4x128_fp32
+  kind: positive
+  params:
+    shape:
+    - 4
+    - 128
+    dtype: float32
+    eps: 1.0e-05
+- id: core_4x129_fp32
+  kind: positive
+  params:
+    shape:
+    - 4
+    - 129
+    dtype: float32
+    eps: 1.0e-05
+- id: core_1x31_fp16
+  kind: positive
+  params:
+    shape:
+    - 1
+    - 31
+    dtype: float16
+    eps: 1.0e-05
+- id: core_1x32_fp16
+  kind: positive
+  params:
+    shape:
+    - 1
+    - 32
+    dtype: float16
+    eps: 1.0e-05
+- id: core_1x33_fp16
+  kind: positive
+  params:
+    shape:
+    - 1
+    - 33
+    dtype: float16
+    eps: 1.0e-05
+- id: core_4x127_fp16
+  kind: positive
+  params:
+    shape:
+    - 4
+    - 127
+    dtype: float16
+    eps: 1.0e-05
+- id: core_4x128_fp16
+  kind: positive
+  params:
+    shape:
+    - 4
+    - 128
+    dtype: float16
+    eps: 1.0e-05
+- id: core_4x129_fp16
+  kind: positive
+  params:
+    shape:
+    - 4
+    - 129
+    dtype: float16
+    eps: 1.0e-05
+- id: edge_empty_rows
+  kind: edge
+  params:
+    shape:
+    - 0
+    - 128
+    dtype: float32
+    eps: 1.0e-05
+- id: edge_zeros
+  kind: edge
+  params:
+    shape:
+    - 2
+    - 128
+    dtype: float32
+    eps: 1.0e-05
+    variant: zeros
+- id: edge_tiny
+  kind: edge
+  params:
+    shape:
+    - 2
+    - 128
+    dtype: float32
+    eps: 1.0e-05
+    scale: 1.0e-06
+- id: edge_large
+  kind: edge
+  params:
+    shape:
+    - 2
+    - 128
+    dtype: float32
+    eps: 1.0e-05
+    scale: 1000.0
+- id: invalid_noncontiguous
+  kind: negative
+  params:
+    shape:
+    - 4
+    - 128
+    dtype: float32
+    eps: 1.0e-05
+    variant: noncontiguous
+  expected_error: contiguous
+- id: invalid_residual_shape
+  kind: negative
+  params:
+    shape:
+    - 4
+    - 128
+    residual_shape:
+    - 4
+    - 127
+    dtype: float32
+    eps: 1.0e-05
+    variant: residual_shape_mismatch
+  expected_error: (shape|size)
+- id: invalid_weight_length
+  kind: negative
+  params:
+    shape:
+    - 4
+    - 128
+    weight_shape:
+    - 127
+    dtype: float32
+    eps: 1.0e-05
+    variant: weight_shape_mismatch
+  expected_error: (length|size)
+- id: invalid_weight_rank
+  kind: negative
+  params:
+    shape:
+    - 4
+    - 128
+    dtype: float32
+    eps: 1.0e-05
+    variant: weight_rank
+  expected_error: 1D
+- id: invalid_dtype_mismatch
+  kind: negative
+  params:
+    shape:
+    - 4
+    - 128
+    dtype: float32
+    eps: 1.0e-05
+    variant: dtype_mismatch
+  expected_error: dtype
+- id: invalid_hidden_zero
+  kind: negative
+  params:
+    shape:
+    - 2
+    - 0
+    dtype: float32
+    eps: 1.0e-05
+  expected_error: greater than zero
+- id: invalid_eps_zero
+  kind: negative
+  params:
+    shape:
+    - 2
+    - 128
+    dtype: float32
+    eps: 0.0
+  expected_error: eps
+- id: invalid_eps_negative
+  kind: negative
+  params:
+    shape:
+    - 2
+    - 128
+    dtype: float32
+    eps: -1.0
+  expected_error: eps
+- id: invalid_eps_nan
+  kind: negative
+  params:
+    shape:
+    - 2
+    - 128
+    dtype: float32
+    eps: nan
+  expected_error: eps
+- id: bench_256x1024_fp32
+  kind: benchmark
+  params:
+    shape:
+    - 256
+    - 1024
+    dtype: float32
+    eps: 1.0e-05
+- id: bench_256x1024_fp16
+  kind: benchmark
+  params:
+    shape:
+    - 256
+    - 1024
+    dtype: float16
+    eps: 1.0e-05
+- id: bench_1024x4096_fp32
+  kind: benchmark
+  params:
+    shape:
+    - 1024
+    - 4096
+    dtype: float32
+    eps: 1.0e-05
+- id: bench_1024x4096_fp16
+  kind: benchmark
+  params:
+    shape:
+    - 1024
+    - 4096
+    dtype: float16
+    eps: 1.0e-05
+tolerances:
+  float32:
+    rtol: 1.0e-05
+    atol: 1.0e-06
+  float16:
+    rtol: 0.005
+    atol: 0.005
+opcheck:
+  enabled: true
+  case_ids:
+  - core_1x33_fp32
+  - core_1x33_fp16
+  test_utils:
+  - test_schema
+  - test_autograd_registration
+  - test_faketensor
+  - test_aot_dispatch_dynamic
+gradcheck:
+  enabled: true
+  params:
+    shape:
+    - 2
+    - 4
+    dtype: float64
+    eps: 0.001
+  device: cpu
+  eps: 1.0e-06
+  atol: 1.0e-05
+  rtol: 0.001
+benchmark:
+  enabled: true
+  case_ids:
+  - bench_256x1024_fp32
+  - bench_256x1024_fp16
+  - bench_1024x4096_fp32
+  - bench_1024x4096_fp16
+  primary_case_id: bench_1024x4096_fp16
+  warmup: 20
+  iterations: 100
+  repeats: 5
+  max_cv: 0.03
+  max_p95_cv: 0.15
+regression:
+  enabled: false
+  max_p50_regression: 0.05
+  max_p95_regression: 0.1
+  confirm_breaches: true

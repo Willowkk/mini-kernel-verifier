@@ -1,0 +1,17 @@
+schema_version: "1.0.0"
+
+candidate_id: fused_residual_rmsnorm_v0_naive
+
+operator: mini_kv::fused_residual_rmsnorm_v0_naive
+
+sources:
+  - register.cpp
+  - fused_residual_rmsnorm_cuda.cu
+
+build:
+  cxx_standard: 17
+  cxx_flags:
+    - -O3
+  cuda_flags:
+    - -O3
+    - -lineinfo

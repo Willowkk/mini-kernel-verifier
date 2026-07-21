@@ -14,7 +14,7 @@ _LOW_PRECISION_DTYPES = {
 
 
 def _to_accumulation_dtype(tensor: torch.Tensor) -> torch.Tensor:
-    """Use FP32 accumulation for low-precision inputs.""" #当输入是低精度张量时，转换为 FP32（单精度浮点数）再用于累加计算
+    """Use FP32 accumulation for low-precision inputs."""
     if tensor.dtype in _LOW_PRECISION_DTYPES:
         return tensor.float()
     return tensor

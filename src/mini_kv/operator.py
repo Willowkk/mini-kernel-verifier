@@ -53,6 +53,98 @@ def _register_fused_bias_relu(qualname: str) -> None:
 
     torch.library.register_autograd(qualname, backward, setup_context=setup_context)
 
+def _register_fused_residual_rmsnorm(
+    qualname: str,
+) -> None:
+    def setup_context(
+        ctx: Any,
+        inputs: tuple[Any, ...],
+        output: torch.Tensor,
+    ) -> None:
+        del output
+
+        x, residual, weight, eps = inputs
+        ctx.save_for_backward(x, residual, weight)
+        ctx.eps = float(eps)
+
+    def backward(
+        ctx: Any,
+        grad_output: torch.Tensor,
+    ) -> tuple[
+        torch.Tensor,
+        torch.Tensor,
+        torch.Tensor,
+        None,
+    ]:
+        x, residual, weight = ctx.saved_tensors
+
+        compute_dtype = (
+            torch.float32
+            if x.dtype == torch.float16
+            else x.dtype
+        )
+
+        u = (
+            x.to(compute_dtype)
+            + residual.to(compute_dtype)
+        )
+        weight_compute = weight.to(compute_dtype)
+        grad_compute = grad_output.to(compute_dtype)
+
+        inv_rms = torch.rsqrt(
+            u.square().mean(
+                dim=-1,
+                keepdim=True,
+            )
+            + ctx.eps
+        )
+
+        weighted_grad = (
+            grad_compute * weight_compute
+        )
+
+        projection = (
+            weighted_grad * u
+        ).mean(
+            dim=-1,
+            keepdim=True,
+        )
+
+        grad_u = (
+            inv_rms * weighted_grad
+            - u * inv_rms.pow(3) * projection
+        )
+
+        reduction_dims = tuple(
+            range(u.ndim - 1)
+        )
+
+        grad_weight_term = (
+            grad_compute * u * inv_rms
+        )
+
+        grad_weight = (
+            grad_weight_term.sum(
+                dim=reduction_dims
+            )
+            if reduction_dims
+            else grad_weight_term
+        )
+
+        grad_u = grad_u.to(x.dtype)
+
+        return (
+            grad_u,
+            grad_u.to(residual.dtype),
+            grad_weight.to(weight.dtype),
+            None,
+        )
+
+    torch.library.register_autograd(
+        qualname,
+        backward,
+        setup_context=setup_context,
+    )
 
 def _register_rmsnorm(qualname: str) -> None:
     def setup_context(ctx: Any, inputs: tuple[Any, ...], output: torch.Tensor) -> None:
@@ -89,6 +181,8 @@ def register_autograd(qualname: str) -> bool:
         _register_vector_add(qualname)
     elif name.startswith("fused_bias_relu"):
         _register_fused_bias_relu(qualname)
+    elif name.startswith("fused_residual_rmsnorm"):
+        _register_fused_residual_rmsnorm(qualname)
     elif name.startswith("rmsnorm"):
         _register_rmsnorm(qualname)
     else:
