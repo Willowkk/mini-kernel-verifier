@@ -381,8 +381,6 @@ CUDA Event A/B 延迟。完整指标、两个 report SHA、源码/build/`.so`/�
 [结构化证据](docs/evidence/rmsnorm_profile_comparison.json)，分析见
 [RMSNorm 优化闭环](docs/rmsnorm_optimization.md)。
 
-已替换全部占位符的项目描述和指标口径见[简历可用版本](docs/resume_bullets.md)。
-
 ## 参考项目
 
 - [ScalingIntelligence/KernelBench](https://github.com/ScalingIntelligence/KernelBench)
